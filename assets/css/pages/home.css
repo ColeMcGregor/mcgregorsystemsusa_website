@@ -195,7 +195,8 @@
     object-fit: contain;
 }
 
-/* Larger architecture illustration on desktop */
+/* Larger architecture illustration on desktop.
+   Expand into available space outside the shell without consuming its padding. */
 
 @media (min-width: 981px) {
     .home-services-layout {
@@ -204,13 +205,14 @@
     }
 
     .home-services-visual {
-        width: 115%;
-        margin-left: -10%;
-    }
+        --illustration-overhang: clamp(
+            0px,
+            calc((100vw - var(--content-width)) / 2),
+            19.2%
+        );
 
-    .home-services-illustration {
-        transform: scale(1.08);
-        transform-origin: bottom right;
+        width: calc(105% + var(--illustration-overhang));
+        margin-left: calc(-1 * var(--illustration-overhang));
     }
 }
 
