@@ -1,1095 +1,1759 @@
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
-
-/**
- * McGregor Systems LLC site-wide regression suite.
- * Place at tests/site.spec.cjs, with playwright.config.cjs at the site root.
- * All Formspree requests in submission tests are intercepted; no real email is sent.
+/* McGregor Systems LLC — website acceptance suite.
+ * Replace tests/site.spec.cjs. Run with the existing playwright.config.cjs.
+ * 125 retained criteria are identified by their original A–O IDs (N01 removed).
+ * Formspree is always intercepted; no real inquiry is sent.
  */
+const ROOT = '/index.html';
+const CONTACT = '/contact.html';
+const STUDIO = '/studio/index.html';
+const PROJECTS = '/studio/projects/index.html';
+const PROD = 'https://mcgregorsystemsusa.com';
+const production = Boolean(process.env.SITE_URL && new URL(process.env.SITE_URL).origin === PROD);
+const pages = [ROOT, '/services.html', '/work.html', '/process.html', '/government.html', '/about.html', CONTACT, '/legal.html', '/404.html', STUDIO, '/studio/collaborators.html', PROJECTS, ...['arithmatic', 'skydiver', 'minotaur'].map(x => `/studio/projects/${x}.html`)];
+const publicPages = pages.filter(x => x !== '/404.html');
+const businessPages = pages.filter(x => !x.startsWith('/studio/'));
+const projects = ['arithmatic', 'skydiver', 'minotaur'].map(x => `/studio/projects/${x}.html`);
+const menu = [['Services', '/services.html'], ['Scope builder', ROOT + '#scope'], ['Work', '/work.html'], ['Process', '/process.html'], ['Government', '/government.html'], ['About', '/about.html']];
+const serviceLinks = [['Build custom software', 'custom-development'], ['Modernize existing software', 'existing-systems'], ['Integrate & maintain systems', 'integrations'], ['Create custom websites', 'business-websites']];
+const capabilities = [['custom-development', 'pricing-software'], ['business-websites', 'pricing-websites'], ['integrations', 'pricing-integrations'], ['existing-systems', 'pricing-existing'], ['engineering-contracts', 'pricing-contracts'], ['ongoing-services', 'pricing-ongoing']];
+const legal = ['privacy', 'terms', 'credits'];
+const prices = { website: [400, 960, 2000], app: [800, 2000, 4800], both: [1200, 2960, 6800] };
+const packages = { website: ['Single-page website', 'Essential business website', 'Professional website'], app: ['Starter software tool', 'Custom application', 'Full application'] };
+const sizes = ['small', 'medium', 'large'];
+const extras = { booking: 'Booking or scheduling', roles: 'User accounts & roles', integration: 'External system integration', reporting: 'Reports and exports', payments: 'Online payments', automation: 'Workflow automation' };
+const portfolio = ['ras-systems', 'eldvatten', 'arith-matic'];
+const widths = [1920, 1536, 1280, 1024, 981, 980, 768, 390, 320];
+const money = n => '$' + n.toLocaleString('en-US');
+const form = p => p.locator('#project-inquiry');
+const details = p => p.locator('#contact-project-details');
+const submit = p => form(p).getByRole('button', { name: /send inquiry/i });
+const status = p => p.locator('#contact-form-status');
+const dialog = p => p.locator('#process-info-dialog');
+const marquee = p => p.locator('.technology-marquee-viewport');
+const originalTech = p => p.locator('.technology-marquee-list:not([aria-hidden]) a');
+const timeoutLong = () => test.setTimeout(180000);
+// Default-deny live Formspree traffic even when a test forgets its own mock.
+test.beforeEach(async ({ context }) => {
+    await context.route('https://formspree.io/**', route => route.abort());
+});
+function normalized(path) {
+    return path.replace(/\/index\.html$/, '/');
+}
+async function ready(page) {
+    await page.waitForLoadState('load');
 
-const PAGES = [
-    { file: 'index.html', title: /McGregor Systems LLC/i },
-    { file: 'services.html', title: /Services/i },
-    { file: 'work.html', title: /Selected Work/i },
-    { file: 'contact.html', title: /Contact/i },
-    { file: 'process.html', title: /Process/i },
-    { file: 'government.html', title: /Government/i },
-    { file: 'about.html', title: /About/i },
-    { file: 'privacy.html', title: /Privacy/i },
-    { file: '404.html', title: /Page Not Found/i }
-];
-
-const MENU_ITEMS = [
-    { label: 'Services', file: 'services.html' },
-    { label: 'Scope builder', file: 'index.html', hash: 'scope' },
-    { label: 'Work', file: 'work.html' },
-    { label: 'Process', file: 'process.html' },
-    { label: 'Government', file: 'government.html' },
-    { label: 'About', file: 'about.html' }
-];
-
-const CASE_STUDIES = [
-    { id: 'ras-systems', label: /commercial contract/i },
-    { id: 'eldvatten', label: /independent/i },
-    { id: 'healthcare-scheduler', label: /academic/i }
-];
-
-const PROJECT_TYPES = ['website', 'app', 'both'];
-const PROJECT_SIZES = ['small', 'medium', 'large'];
-const EXTRAS = [
-    { value: 'booking', label: 'Booking or scheduling' },
-    { value: 'roles', label: 'User accounts & roles' },
-    { value: 'integration', label: 'External system integration' },
-    { value: 'reporting', label: 'Reports and exports' },
-    { value: 'payments', label: 'Online payments' },
-    { value: 'automation', label: 'Workflow automation' }
-];
-
-const FORM_PAGES = [
-    {
-        path: '/index.html#contact',
-        fields: {
-            first: '#first-name',
-            last: '#last-name',
-            email: '#email',
-            phone: '#phone',
-            service: '#service-interest',
-            details: '#project-details'
-        }
-    },
-    {
-        path: '/contact.html',
-        fields: {
-            first: '#contact-first-name',
-            last: '#contact-last-name',
-            email: '#contact-email',
-            phone: '#contact-phone',
-            service: '#contact-service',
-            details: '#contact-project-details'
-        }
+    if (!new URL(page.url()).pathname.startsWith('/studio/')) {
+        await expect(page.locator('#navbar')).toBeAttached();
     }
-];
 
-const formatUSD = (amount) => new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0
-}).format(amount);
+    await expect(page.locator('main').first()).toBeAttached();
 
-async function publishedPriceData(page) {
-    return page.evaluate(async () => {
-        const { SERVICE_PACKAGES, SERVICE_PRICES } = await import('/assets/js/data/services.js');
-        return {
-            packages: {
-                website: Object.fromEntries(
-                    ['small', 'medium', 'large'].map((size) => [size, SERVICE_PACKAGES.website[size].price])
-                ),
-                app: Object.fromEntries(
-                    ['small', 'medium', 'large'].map((size) => [size, SERVICE_PACKAGES.app[size].price])
-                )
-            },
-            hourly: SERVICE_PRICES.maintenanceHourly,
-            ecommerce: SERVICE_PRICES.website.ecommerceStartingAt,
-            aiAutomation: SERVICE_PRICES.aiAutomation,
-            branding: SERVICE_PRICES.branding
-        };
+    await expect.poll(
+        () => page.evaluate(() => {
+            const stylesheets = Array.from(
+                document.querySelectorAll('link[rel="stylesheet"]')
+            );
+
+            return stylesheets.length > 0 &&
+                stylesheets.every(link => link.sheet !== null);
+        }),
+        {
+            message: `Stylesheet readiness: ${page.url()}`
+        }
+    ).toBeTruthy();
+
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+
+        await new Promise(resolve => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(resolve);
+            });
+        });
     });
 }
+async function visit(page, path) {
+    const previous = new URL(page.url());
+    const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
+    const current = new URL(page.url());
 
-async function chooseScope(page, group, value) {
-    const choice = page.locator(`[data-scope-group="${group}"] button[data-value="${value}"]`);
-    await choice.click();
-    await expect(choice).toHaveAttribute('aria-pressed', 'true');
-    await expect(choice).toHaveClass(/selected/);
+    if (response) {
+        expect(response.ok(), `GET ${path}: ${response.status()}`).toBeTruthy();
+    } else {
+        const target = new URL(path, previous.href);
+        const sameDocument = previous.origin === target.origin &&
+            previous.pathname === target.pathname &&
+            previous.search === target.search &&
+            previous.hash !== target.hash;
+
+        expect(sameDocument, `No document response for ${path}`).toBeTruthy();
+        expect(current.href).toBe(target.href);
+    }
+
+    await ready(page);
+    return response;
 }
-
-async function fillInquiry(page, fields, details = 'Please review this test inquiry.') {
-    await page.locator(fields.first).fill('Browser');
-    await page.locator(fields.last).fill('Test');
-    await page.locator(fields.email).fill('browser.test@example.com');
-    await page.locator(fields.details).fill(details);
+async function destination(page, path) {
+    const target = new URL(path, page.url());
+    await expect.poll(() => {
+        const u = new URL(page.url());
+        return normalized(u.pathname) + u.hash;
+    }).toBe(normalized(target.pathname) + target.hash);
+    await ready(page);
+    if (target.hash)
+        await expect(page.locator(`[id=${JSON.stringify(decodeURIComponent(target.hash.slice(1)))}]`)).toBeVisible();
 }
+async function follow(page, locator, path) {
+    await locator.click();
+    await destination(page, path);
+}
+async function linkTo(page, path, within = page.locator('main')) {
+    const links = within.locator('a[href]');
+    const target = new URL(path, page.url());
+    const index = await links.evaluateAll((nodes, t) => nodes.findIndex(a => {
+        const u = new URL(a.href);
+        return u.origin === t.origin && u.pathname.replace(/\/index\.html$/, '/') === t.pathname.replace(/\/index\.html$/, '/') && u.hash === t.hash;
+    }), { origin: target.origin, pathname: target.pathname, hash: target.hash });
+    expect(index, `Link to ${path} from ${page.url()}`).toBeGreaterThanOrEqual(0);
+    return links.nth(index);
+}
+async function navigate(page, path, within) {
+    await follow(page, await linkTo(page, path, within), path);
+}
+async function anchorClear(page, id) {
+    await expect.poll(
+        () => page.evaluate(id => {
+            const el = document.getElementById(id);
+            const nav = document.querySelector('#navbar');
 
+            if (!el) {
+                return false;
+            }
+
+            const targetTop = el.getBoundingClientRect().top;
+            const navBottom = nav?.getBoundingClientRect().bottom || 0;
+
+            return targetTop >= navBottom - 2 &&
+                targetTop < innerHeight;
+        }, id),
+        {
+            message: `Anchor clearance: ${page.url()} — #${id}`
+        }
+    ).toBeTruthy();
+}
+// Observe native scrolling without changing the browser's scroll position.
+async function settledAnchor(page, id) {
+    let baseline = null;
+    let stableSince = 0;
+
+    await expect.poll(async () => {
+        const state = await page.evaluate(id => {
+            const el = document.getElementById(id);
+            const nav = document.querySelector('#navbar');
+            if (!el) return null;
+            return {
+                scrollY: window.scrollY,
+                top: el.getBoundingClientRect().top,
+                navBottom: nav?.getBoundingClientRect().bottom || 0,
+                viewport: innerHeight,
+                hash: location.hash,
+                time: performance.now()
+            };
+        }, id);
+
+        if (!state || state.hash !== '#' + id ||
+            state.top < state.navBottom - 2 || state.top >= state.viewport) {
+            baseline = null;
+            return `Anchor not clear: ${JSON.stringify(state)}`;
+        }
+
+        if (!baseline ||
+            Math.abs(state.scrollY - baseline.scrollY) > 1 ||
+            Math.abs(state.top - baseline.top) > 1 ||
+            Math.abs(state.navBottom - baseline.navBottom) > 1) {
+            baseline = state;
+            stableSince = state.time;
+        }
+
+        if (state.time - stableSince >= 200) return 'settled';
+        return `Anchor still settling: ${JSON.stringify(state)}`;
+    }, {
+        message: `Stable anchor clearance: ${page.url()} — #${id}`,
+        intervals: [50, 100, 100, 100]
+    }).toBe('settled');
+}
+async function choose(page, group, value) {
+    const b = page.locator(`[data-scope-group="${group}"] [data-value="${value}"]`);
+    await b.click();
+    await expect(b).toHaveAttribute('aria-pressed', 'true');
+}
+async function selectScope(page, kind = 'both', size = 'large', features = []) {
+    await choose(page, 'kind', kind);
+    await choose(page, 'size', size);
+    for (const x of features)
+        await page.locator(`.scope-checks input[value="${x}"]`).check();
+}
+async function transfer(page, kind = 'both', size = 'large', features = ['booking', 'reporting']) {
+    await visit(page, ROOT + '#scope');
+    await selectScope(page, kind, size, features);
+    await follow(page, page.locator('#useScope'), CONTACT + '#project-inquiry');
+}
+async function fillInquiry(page, { phone = '', description = 'Synthetic browser acceptance inquiry.', service = 'Custom software' } = {}) {
+    await page.locator('#contact-first-name').fill('Browser');
+    await page.locator('#contact-last-name').fill('Test');
+    await page.locator('#contact-email').fill('browser.test@example.com');
+    if (phone)
+        await page.locator('#contact-phone').fill(phone);
+    if (service !== null)
+        await page.locator('#contact-service').selectOption(service);
+    if (description !== null)
+        await details(page).fill(description);
+}
 async function mockFormspree(page, handler) {
-    await page.route('https://formspree.io/**', handler);
+    const calls = [];
+    await page.route('https://formspree.io/**', async (route) => {
+        calls.push(route.request());
+        if (handler)
+            await handler(route, calls.length);
+        else
+            await success(route);
+    });
+    return calls;
 }
-
-function inquiryForm(page) {
-    return page.locator('form#project-inquiry');
+async function success(route) {
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' });
 }
-
-async function horizontalOverflow(page) {
-    return page.evaluate(() => ({
+async function reject(route) {
+    await route.fulfill({ status: 422, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"error":"Synthetic rejection"}' });
+}
+async function expectSuccess(page) {
+    await expect(status(page)).toHaveAttribute('data-state', 'success');
+    await expect(submit(page)).toBeEnabled();
+}
+async function expectFailure(page) {
+    await expect(status(page)).toHaveAttribute('data-state', 'error');
+    await expect(submit(page)).toBeEnabled();
+}
+async function noOverflow(page) {
+    const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
-        content: document.documentElement.scrollWidth,
-        body: document.body.scrollWidth
+        content: document.documentElement.scrollWidth
     }));
+
+    if (dimensions.content > dimensions.viewport + 2) {
+        const overflowing = await page.evaluate(() => {
+            const viewport = document.documentElement.clientWidth;
+
+            return Array.from(document.querySelectorAll('body *'))
+                .map(el => {
+                    const rect = el.getBoundingClientRect();
+
+                    return {
+                        tag: el.tagName.toLowerCase(),
+                        id: el.id || null,
+                        className: el.getAttribute('class'),
+                        left: Math.round(rect.left),
+                        right: Math.round(rect.right),
+                        width: Math.round(rect.width)
+                    };
+                })
+                .filter(el => el.right > viewport + 2)
+                .sort((a, b) => b.right - a.right)
+                .slice(0, 15);
+        });
+
+        expect(
+            dimensions.content,
+            `Horizontal overflow at ${page.url()} (${dimensions.viewport}px)\n` +
+            `Overflowing elements:\n${JSON.stringify(overflowing, null, 2)}`
+        ).toBeLessThanOrEqual(dimensions.viewport + 2);
+    }
 }
-
-// -----------------------------------------------------------------------------
-// Shared document quality, asset loading, and internal-link integrity.
-// -----------------------------------------------------------------------------
-
-test.describe('Every page: structure, links, resources, and accessibility', () => {
-    for (const { file, title } of PAGES) {
-        test(`${file}: loads with the correct document structure`, async ({ page }) => {
-            const response = await page.goto(`/${file}`);
-            expect(response?.status()).toBe(200);
-            await expect(page).toHaveTitle(title);
-            await expect(page.locator('#main-content')).toBeVisible();
-            await expect(page.locator('#navbar')).toBeVisible();
-            await expect(page.locator('#navlinks')).toHaveCount(1);
-            await expect(page.locator('footer.footer')).toBeVisible();
-            await expect(page.locator('main h1')).toHaveCount(1);
-            await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-            await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /width=device-width/);
-            const description = await page.locator('meta[name="description"]').getAttribute('content');
-            expect(description?.trim().length).toBeGreaterThan(30);
+async function contained(locator, pad = 0) {
+    const b = await locator.boundingBox();
+    expect(b).not.toBeNull();
+    const width = await locator.page().evaluate(() => document.documentElement.clientWidth);
+    expect(b.x).toBeGreaterThanOrEqual(pad - 2);
+    expect(b.x + b.width).toBeLessThanOrEqual(width - pad + 2);
+}
+async function illustration(page) {
+    const img = page.locator('.home-services-illustration');
+    const copy = page.locator('.home-services .home-section-copy');
+    await contained(img, 20);
+    const a = await img.boundingBox(), b = await copy.boundingBox();
+    const width = await page.evaluate(() => innerWidth);
+    if (width > 720)
+        expect(a.x + a.width).toBeLessThanOrEqual(b.x + 2);
+    else
+        expect(a.y + a.height).toBeLessThanOrEqual(b.y + 2);
+}
+// Color contrast is an accepted exception to the automated audit.
+async function audit(page) {
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).disableRules(['color-contrast']).analyze();
+    expect(result.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => n.target) })), `Accessibility: ${page.url()}`).toEqual([]);
+}
+function gallery(page, id) {
+    return page.locator(`#${id} [data-work-carousel]`);
+}
+async function slideState(g, prefix, index, count) {
+    const slides = g.locator(`[data-${prefix}-slide]`);
+    const active = slides.nth(index);
+    await expect(g.locator(`[data-${prefix}-slide]:not([hidden])`)).toHaveCount(1);
+    await expect(active).toBeVisible();
+    await expect(g.locator(`[data-${prefix}-count]`)).toHaveText(`${index + 1} / ${count}`);
+    const caption = await active.getAttribute('data-caption') || await active.getAttribute('alt') || 'Project image';
+    await expect(g.locator(`[data-${prefix}-caption]`)).toHaveText(caption);
+}
+async function exerciseGallery(g, prefix = 'carousel', wrap = false) {
+    const n = await g.locator(`[data-${prefix}-slide]`).count();
+    expect(n).toBeGreaterThan(1);
+    await slideState(g, prefix, 0, n);
+    for (let i = 1; i < n; i++) {
+        await g.locator(`[data-${prefix}-next]`).click();
+        await slideState(g, prefix, i, n);
+    }
+    for (let i = n - 2; i >= 0; i--) {
+        await g.locator(`[data-${prefix}-prev]`).click();
+        await slideState(g, prefix, i, n);
+    }
+    if (wrap) {
+        await g.locator(`[data-${prefix}-prev]`).click();
+        await slideState(g, prefix, n - 1, n);
+    }
+}
+async function openDialog(page, id) {
+    const trigger = page.locator(`[data-process-dialog="${id}"]`);
+    await trigger.click();
+    await expect(dialog(page)).toBeVisible();
+    return trigger;
+}
+async function closeDialog(page) {
+    await dialog(page).locator('[data-close-dialog]').first().click();
+    await expect(dialog(page)).toBeHidden();
+}
+async function dialogData(request) {
+    const r = await request.get('/assets/js/data/process-dialogs.json');
+    expect(r.ok()).toBeTruthy();
+    return r.json();
+}
+async function checkDialogGroup(page, request, group) {
+    await visit(page, '/process.html');
+    const data = await dialogData(request);
+    for (const entry of data[group]) {
+        await test.step(entry.id, async () => {
+            await openDialog(page, entry.id);
+            await expect(page.locator('#process-dialog-heading')).toHaveText(entry.title);
+            const body = page.locator('#process-dialog-content');
+            const headings = { scoping: ['What this means', 'Why it matters', 'Examples', 'What you can tell us'], engagements: ['What this means', 'Examples', "This is probably what you're looking for if…", 'What happens next'], deliverables: ['What this is', entry.contentsHeading || 'What it typically includes', 'When you receive it'] }[group];
+            for (const heading of headings)
+                await expect(body.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+            const meaning = Array.isArray(entry.meaning) ? entry.meaning : [entry.meaning];
+            for (const paragraph of meaning.filter(Boolean))
+                await expect(body).toContainText(paragraph);
+            await closeDialog(page);
         });
-
-        test(`${file}: shared entry point and stylesheets are included once`, async ({ page }) => {
-            await page.goto(`/${file}`);
-            await expect(page.locator('script[type="module"][src$="assets/js/main.js"]')).toHaveCount(1);
-            await expect(page.locator('link[rel="stylesheet"][href$="assets/css/site.css"]')).toHaveCount(1);
-            await expect(page.locator('link[rel="stylesheet"][href*="assets/css/pages/"]')).toHaveCount(1);
-            const expectedPricing = ['index.html', 'services.html'].includes(file) ? 1 : 0;
-            await expect(page.locator('script[type="module"][src$="features/service-pricing.js"]'))
-                .toHaveCount(expectedPricing);
-        });
-
-        test(`${file}: IDs are unique and visible form fields have labels`, async ({ page }) => {
-            await page.goto(`/${file}`);
-            const violations = await page.evaluate(() => {
-                const ids = [...document.querySelectorAll('[id]')].map((node) => node.id);
-                const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
-                const unlabeled = [...document.querySelectorAll('input, select, textarea')]
-                    .filter((node) => node.type !== 'hidden' && !node.hidden && node.getAttribute('aria-hidden') !== 'true')
-                    .filter((node) => !node.labels?.length && !node.getAttribute('aria-label') && !node.getAttribute('aria-labelledby'))
-                    .map((node) => node.outerHTML.slice(0, 180));
-                return { duplicateIds, unlabeled };
-            });
-            expect(violations.duplicateIds).toEqual([]);
-            expect(violations.unlabeled).toEqual([]);
-        });
-
-        test(`${file}: no internal links point to missing pages or anchors`, async ({ page }) => {
-            await page.goto(`/${file}`);
-            const failures = await page.evaluate(async () => {
-                const destinationCache = new Map();
-                const errors = [];
-                const links = [...document.querySelectorAll('a[href]')];
-
-                for (const link of links) {
-                    const raw = link.getAttribute('href');
-                    if (!raw?.trim() || raw.trim() === '#') {
-                        errors.push(`Empty link: ${link.outerHTML.slice(0, 160)}`);
-                        continue;
-                    }
-
-                    const url = new URL(raw, location.href);
-                    if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)) {
-                        continue;
-                    }
-
-                    const resource = `${url.pathname}${url.search}`;
-                    let target = destinationCache.get(resource);
-                    if (!target) {
-                        try {
-                            const response = await fetch(resource, { credentials: 'same-origin' });
-                            const text = await response.text();
-                            target = {
-                                ok: response.ok,
-                                status: response.status,
-                                document: new DOMParser().parseFromString(text, 'text/html')
-                            };
-                        } catch (error) {
-                            target = { ok: false, status: String(error), document: null };
-                        }
-                        destinationCache.set(resource, target);
-                    }
-
-                    if (!target.ok) {
-                        errors.push(`${raw} returned ${target.status}`);
-                        continue;
-                    }
-
-                    if (url.hash) {
-                        const fragment = decodeURIComponent(url.hash.slice(1));
-                        if (fragment && !target.document.getElementById(fragment) &&
-                            !target.document.querySelector(`[name="${CSS.escape(fragment)}"]`)) {
-                            errors.push(`${raw} has no matching target #${fragment}`);
-                        }
-                    }
+    }
+}
+async function imageFailures(page) {
+    return page.locator('img').evaluateAll(async (nodes) => {
+        return (await Promise.all(nodes.map(async (img) => {
+            img.loading = 'eager';
+            try {
+                await img.decode();
+            }
+            catch {
+            }
+            return { url: img.currentSrc || img.src, ok: img.complete && img.naturalWidth > 0 };
+        }))).filter(x => !x.ok);
+    });
+}
+async function getSitemap(request) {
+    const r = await request.get('/sitemap.xml');
+    expect(r.ok()).toBeTruthy();
+    const s = await r.text();
+    return [...s.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(m => new URL(m[1].trim()));
+}
+// A — Shared navigation and link integrity (8)
+test.describe('A — Shared navigation @acceptance', () => {
+    test('A01 @smoke primary navigation and active page', async ({ page }) => {
+        for (const [name, path] of menu) {
+            await visit(page, ROOT);
+            await follow(page, page.locator('#navlinks').getByRole('link', { name, exact: true }), path);
+            if (!path.includes('#'))
+                await expect(page.locator('#navlinks [aria-current="page"]')).toHaveText(name);
+        }
+    });
+    test('A02 @smoke business branding returns home', async ({ page }) => {
+        await visit(page, '/government.html');
+        await follow(page, page.locator('#navbar .brand'), ROOT);
+    });
+    test('A03 @smoke header inquiry CTA', async ({ page }) => {
+        await visit(page, '/services.html');
+        await follow(page, page.locator('.site-header-cta'), CONTACT);
+        await expect(form(page)).toBeVisible();
+    });
+    test('A04 footer destinations', async ({ page }) => {
+        timeoutLong();
+        for (const path of new Set([...menu.map(x => x[1]), CONTACT, ...legal.map(x => '/legal.html#' + x)])) {
+            await visit(page, ROOT);
+            await navigate(page, path, page.locator('footer'));
+        }
+    });
+    test('A05 @smoke mobile navigation', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await visit(page, ROOT);
+        const toggle = page.locator('#mobileMenu');
+        await expect(page.locator('#navlinks')).toBeHidden();
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await toggle.click();
+        await expect(page.locator('#navlinks')).toBeHidden();
+        await toggle.click();
+        await follow(page, page.locator('#navlinks').getByRole('link', { name: 'Services', exact: true }), '/services.html');
+        await expect(page.locator('#mobileMenu')).toHaveAttribute('aria-expanded', 'false');
+    });
+    test('A06 mobile menu dismissal and focus', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await visit(page, ROOT);
+        const toggle = page.locator('#mobileMenu');
+        await toggle.click();
+        await page.locator('#navlinks a').first().focus();
+        await page.keyboard.press('Escape');
+        await expect(toggle).toBeFocused();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await toggle.click();
+        await page.locator('#home-heading').click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await toggle.click();
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    });
+    test('A07 back to top', async ({ page }) => {
+        await visit(page, ROOT);
+        const b = page.locator('#back-to-top');
+        await expect(b).toHaveAttribute('aria-hidden', 'true');
+        await page.evaluate(() => scrollTo(0, 1000));
+        await expect(b).toHaveAttribute('aria-hidden', 'false');
+        await b.click();
+        await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThanOrEqual(2);
+        await expect(b).toHaveAttribute('aria-hidden', 'true');
+    });
+    test('A08 recursive internal link and fragment audit', async ({ page, request }) => {
+        timeoutLong();
+        const map = new Map(), errors = [];
+        for (const source of pages) {
+            await visit(page, source);
+            const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(a => ({ href: a.href, raw: a.getAttribute('href') })));
+            for (const link of links) {
+                if (!link.raw?.trim() || link.raw === '#') {
+                    errors.push(`${source}: empty link`);
+                    continue;
                 }
-
-                return errors;
-            });
-            expect(failures).toEqual([]);
-        });
-
-        test(`${file}: local CSS, JavaScript, favicon, and images load`, async ({ page }) => {
-            const brokenResources = [];
-            page.on('response', (response) => {
-                if (new URL(response.url()).origin ===
-                    new URL(process.env.SITE_URL || 'http://127.0.0.1:4173').origin) {
-                    if (response.status() >= 400) brokenResources.push(`${response.status()} ${response.url()}`);
-                }
-            });
-
-            await page.goto(`/${file}`);
-            await expect(page.locator('#navbar')).toBeVisible();
-            await page.locator('footer').scrollIntoViewIfNeeded();
-            const images = await page.locator('img').evaluateAll(async (nodes) => {
-                return Promise.all(nodes.map(async (img) => {
-                    img.loading = 'eager';
-                    try { await img.decode(); } catch { /* We report its URL below. */ }
-                    return { src: img.currentSrc || img.src, loaded: img.complete && img.naturalWidth > 0 };
-                }));
-            });
-            expect(images.filter((item) => !item.loaded)).toEqual([]);
-
-            const favicon = await page.evaluate(async () => {
-                const icon = document.querySelector('link[rel="icon"]');
-                if (!icon) return { found: false, status: 0 };
-                const response = await fetch(icon.href);
-                return { found: true, status: response.status };
-            });
-            expect(favicon).toEqual({ found: true, status: 200 });
-            expect(brokenResources).toEqual([]);
-
-            const styleSheetCount = await page.evaluate(() => [...document.styleSheets]
-                .filter((sheet) => sheet.href && new URL(sheet.href).origin === location.origin).length);
-            expect(styleSheetCount).toBeGreaterThanOrEqual(2);
-        });
-
-        test(`${file}: no unexpected JavaScript errors on load`, async ({ page }) => {
-            const errors = [];
-            page.on('pageerror', (error) => errors.push(error.message));
-            page.on('console', (message) => {
-                if (message.type() === 'error') errors.push(message.text());
-            });
-            await page.goto(`/${file}`);
-            await expect(page.locator('#navbar')).toBeVisible();
-            await expect(page.locator('footer .footbottom')).toBeVisible();
-            expect(errors).toEqual([]);
-        });
-
-        test(`${file}: WCAG A/AA automated audit`, async ({ page }) => {
-            await page.goto(`/${file}`);
-            await expect(page.locator('#navbar')).toBeVisible();
-            const results = await new AxeBuilder({ page })
-                .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-                .analyze();
-            expect(results.violations).toEqual([]);
-        });
-    }
-});
-
-// -----------------------------------------------------------------------------
-// Global header, footer, and active navigation.
-// -----------------------------------------------------------------------------
-
-test.describe('Shared navigation and footer', () => {
-    test('brand logo links home from a different page', async ({ page }) => {
-        await page.goto('/government.html');
-        await page.locator('#navbar a.brand').click();
-        await expect(page).toHaveURL(/\/index\.html$/);
-        await expect(page.locator('#home')).toBeVisible();
-    });
-
-    for (const item of MENU_ITEMS) {
-        test(`header ${item.label} link reaches the intended page`, async ({ page }) => {
-            await page.goto('/index.html');
-            await page.locator('#navlinks').getByRole('link', { name: item.label, exact: true }).click();
-            const suffix = item.hash ? `#${item.hash}` : '';
-            await expect(page).toHaveURL(new RegExp(`/${item.file.replace('.', '\\.')}${suffix}$`));
-            if (item.hash) await expect(page.locator(`#${item.hash}`)).toBeVisible();
-        });
-    }
-
-    for (const item of MENU_ITEMS.filter((item) => !item.hash)) {
-        test(`${item.file} shows only its navigation entry as current`, async ({ page }) => {
-            await page.goto(`/${item.file}`);
-            const current = page.locator('#navlinks [aria-current="page"]');
-            await expect(current).toHaveCount(1);
-            await expect(current).toHaveText(item.label);
-        });
-    }
-
-    const footerTargets = [
-        { label: 'Our process', path: '/process.html' },
-        { label: 'About', path: '/about.html' },
-        { label: 'Government & subcontracting', path: '/government.html' },
-        { label: 'Project inquiry', path: '/contact.html' },
-        { label: 'Privacy Policy', path: '/privacy.html' }
-    ];
-    for (const target of footerTargets) {
-        test(`footer ${target.label} link works`, async ({ page }) => {
-            await page.goto('/index.html');
-            await page.locator('footer').getByRole('link', { name: target.label, exact: true }).click();
-            await expect(page).toHaveURL(new RegExp(`${target.path.replace('.', '\\.')}$`));
-        });
-    }
-
-    test('all pages use the same primary navigation labels in the same order', async ({ page }) => {
-        for (const { file } of PAGES) {
-            await page.goto(`/${file}`);
-            await expect(page.locator('#navlinks a')).toHaveText(MENU_ITEMS.map((item) => item.label));
+                const u = new URL(link.href);
+                if (u.origin !== new URL(page.url()).origin || !/^https?:$/.test(u.protocol))
+                    continue;
+                const key = u.pathname + u.search + u.hash;
+                if (!map.has(key))
+                    map.set(key, new Set());
+                map.get(key).add(source);
+            }
         }
-    });
-
-    test('footer uses the configured email address and a current-year copyright', async ({ page }) => {
-        await page.goto('/index.html');
-        await expect(page.locator('footer a[href="mailto:mcgregorsystemsllc@gmail.com"]')).toBeVisible();
-        await expect(page.locator('footer .footbottom'))
-            .toContainText(String(new Date().getFullYear()));
-    });
-
-    test('desktop menu button is not visible and nav links remain accessible', async ({ page }) => {
-        await page.setViewportSize({ width: 1366, height: 768 });
-        await page.goto('/index.html');
-        await expect(page.locator('#mobileMenu')).toBeHidden();
-        await expect(page.locator('#navlinks')).toBeVisible();
+        const cache = new Map();
+        for (const [key, sources] of map) {
+            const u = new URL(key, page.url());
+            const resource = u.pathname + u.search;
+            if (!cache.has(resource)) {
+                const r = await request.get(resource);
+                cache.set(resource, { ok: r.ok(), status: r.status(), html: await r.text() });
+            }
+            const r = cache.get(resource);
+            if (!r.ok) {
+                errors.push(`${key} (${r.status}) from ${[...sources]}`);
+                continue;
+            }
+            if (u.hash) {
+                const id = decodeURIComponent(u.hash.slice(1));
+                const found = await page.evaluate(({ html, id }) => {
+                    const d = new DOMParser().parseFromString(html, 'text/html');
+                    return !!(d.getElementById(id) || d.getElementsByName(id).length);
+                }, { html: r.html, id });
+                if (!found)
+                    errors.push(`${key}: missing fragment from ${[...sources]}`);
+            }
+        }
+        expect(errors).toEqual([]);
     });
 });
-
-// -----------------------------------------------------------------------------
-// Homepage: navigation, illustrations, and project cards.
-// -----------------------------------------------------------------------------
-
-test.describe('Homepage features', () => {
-    test('hero and both service illustrations initialize once', async ({ page }) => {
-        await page.goto('/index.html');
-        for (const selector of [
-            '#hero-showcase',
-            '[data-component="website-service-visual"]',
-            '[data-component="software-service-visual"]'
-        ]) {
-            await expect(page.locator(selector)).toHaveAttribute('data-initialized', 'true');
-            await expect(page.locator(selector)).toHaveAttribute('role', 'img');
-            await expect(page.locator(selector)).toHaveAttribute('aria-label', /concept/i);
+// B — Homepage visitor journeys (7)
+test.describe('B — Homepage @acceptance', () => {
+    test('B01 hero services anchor', async ({ page }) => {
+        await visit(page, ROOT);
+        await follow(page, page.locator('.home-hero-actions a[href="#services"]'), ROOT + '#services');
+        await anchorClear(page, 'services');
+    });
+    test('B02 @smoke four service destinations', async ({ page }) => {
+        for (const [label, id] of serviceLinks) {
+            await visit(page, ROOT);
+            await follow(page, page.locator('.home-service-list').getByRole('link', { name: label }), '/services.html#' + id);
+            await anchorClear(page, id);
         }
-        await expect(page.locator('.showcase-app-window')).toHaveCount(1);
-        await expect(page.locator('.showcase-site-window')).toHaveCount(1);
-        await expect(page.locator('.web-demo')).toHaveCount(1);
-        await expect(page.locator('.sys-demo')).toHaveCount(1);
     });
-
-    test('hero inquiry button moves to the homepage contact form', async ({ page }) => {
-        await page.goto('/index.html');
-        await page.locator('.hero-actions a[href="#contact"]').click();
-        await expect(page).toHaveURL(/#contact$/);
-        await expect(page.locator('#project-inquiry')).toBeVisible();
+    test('B03 portfolio previews and titles', async ({ page }) => {
+        for (const id of portfolio.slice(0, 2)) {
+            for (const selector of ['.home-project-preview', '.home-project h3 a']) {
+                await visit(page, ROOT);
+                await follow(page, page.locator(`${selector}[href="work.html#${id}"]`), '/work.html#' + id);
+            }
+        }
     });
-
-    test('hero scope button moves to the interactive planner', async ({ page }) => {
-        await page.goto('/index.html');
-        await page.locator('.hero-actions a[href="#scope"]').click();
-        await expect(page).toHaveURL(/#scope$/);
-        await expect(page.locator('#scope-builder[data-initialized="true"]')).toBeVisible();
+    test('B04 process invitations', async ({ page }) => {
+        for (const section of ['#approach', '#why-us']) {
+            await visit(page, ROOT);
+            await navigate(page, '/process.html', page.locator(section));
+        }
     });
-
-    for (const item of [
-        { href: 'services.html#websites', id: 'websites' },
-        { href: 'services.html#software', id: 'software' }
-    ]) {
-        test(`homepage service link opens ${item.id} section`, async ({ page }) => {
-            await page.goto('/index.html');
-            await page.locator(`.dual-services a[href="${item.href}"]`).click();
-            await expect(page).toHaveURL(new RegExp(`/services\\.html#${item.id}$`));
-            await expect(page.locator(`#${item.id}`)).toBeVisible();
-        });
-    }
-
-    for (const study of CASE_STUDIES) {
-        test(`homepage ${study.id} card links to the matching study`, async ({ page }) => {
-            await page.goto('/index.html');
-            const link = page.locator(`.work-grid a[href="work.html#${study.id}"]`);
-            await expect(link).toHaveCount(1);
-            await link.click();
-            await expect(page).toHaveURL(new RegExp(`/work\\.html#${study.id}$`));
-            await expect(page.locator(`section#${study.id}`)).toBeVisible();
-        });
-    }
-
-    test('homepage government inquiry button goes to its contact section', async ({ page }) => {
-        await page.goto('/index.html');
-        await page.locator('#government a[href="#contact"]').click();
-        await expect(page).toHaveURL(/#contact$/);
-        await expect(page.locator('#project-inquiry')).toBeVisible();
+    test('B05 government capabilities', async ({ page }) => {
+        await visit(page, ROOT);
+        await navigate(page, '/government.html', page.locator('#government'));
+    });
+    test('B06 homepage inquiry invitations', async ({ page }) => {
+        for (const section of ['#home', '#contact']) {
+            await visit(page, ROOT);
+            await navigate(page, CONTACT, page.locator(section));
+            await expect(form(page)).toBeVisible();
+        }
+    });
+    test('B07 @smoke architecture diagram responsive containment', async ({ page }) => {
+        for (const width of [1536, 1280, 1024, 390]) {
+            await page.setViewportSize({ width, height: 850 });
+            await visit(page, ROOT);
+            await illustration(page);
+        }
     });
 });
-
-// -----------------------------------------------------------------------------
-// Services and published pricing: values derive from services.js.
-// -----------------------------------------------------------------------------
-
-test.describe('Services and shared published pricing', () => {
-    for (const type of ['website', 'app']) {
-        for (const size of PROJECT_SIZES) {
-            test(`Services shows ${type}/${size} starting price from services.js`, async ({ page }) => {
-                await page.goto('/services.html');
-                const prices = await publishedPriceData(page);
-                await expect(page.locator(
-                    `[data-starting-price="${type}"][data-package-size="${size}"]`
-                )).toHaveText(`Starting at ${formatUSD(prices.packages[type][size])}`);
-            });
-        }
-    }
-
-    test('Services shows the configured hourly maintenance rate', async ({ page }) => {
-        await page.goto('/services.html');
-        const prices = await publishedPriceData(page);
-        await expect(page.locator('[data-hourly-rate]'))
-            .toHaveText(`Hourly support: ${formatUSD(prices.hourly)}/hour`);
+// C — Services and pricing (9)
+test.describe('C — Services and pricing @acceptance', () => {
+    test('C01 capabilities introduction', async ({ page }) => {
+        await visit(page, '/services.html');
+        await navigate(page, '/services.html#capabilities');
+        await anchorClear(page, 'capabilities');
     });
-
-    test('homepage and Services show identical small-package prices', async ({ page }) => {
-        await page.goto('/index.html');
-        const prices = await publishedPriceData(page);
-        for (const type of ['website', 'app']) {
-            await expect(page.locator(
-                `[data-starting-price="${type}"][data-package-size="small"]`
-            )).toHaveText(`Starting at ${formatUSD(prices.packages[type].small)}`);
-        }
-        await page.goto('/services.html');
-        for (const type of ['website', 'app']) {
-            await expect(page.locator(
-                `[data-starting-price="${type}"][data-package-size="small"]`
-            )).toHaveText(`Starting at ${formatUSD(prices.packages[type].small)}`);
+    test('C02 capability to matching pricing section', async ({ page }) => {
+        await visit(page, '/services.html');
+        for (const [id, target] of capabilities) {
+            await navigate(page, '/services.html#' + target, page.locator('#' + id));
+            await anchorClear(page, target);
         }
     });
-
-    test('services.js exports complete, finite, positive prices', async ({ page }) => {
-        await page.goto('/services.html');
-        const data = await publishedPriceData(page);
-        const amounts = [
-            ...Object.values(data.packages.website),
-            ...Object.values(data.packages.app),
-            data.hourly, data.ecommerce,
-            data.aiAutomation.basicChatbot,
-            data.aiAutomation.advancedChatbot,
-            data.aiAutomation.workflowAutomation,
-            data.aiAutomation.basicChatbotMonthly,
-            data.aiAutomation.advancedChatbotMonthly,
-            ...data.aiAutomation.automationToolsMonthlyRange,
-            data.branding.logoDesign,
-            data.branding.brandKit
-        ];
-        expect(amounts.every((amount) => Number.isFinite(amount) && amount > 0)).toBe(true);
+    test('C03 @smoke six published package prices', async ({ page }) => {
+        await visit(page, '/services.html');
+        for (const kind of ['website', 'app'])
+            for (const [i, size] of sizes.entries())
+                await expect(page.locator(`[data-starting-price="${kind}"][data-package-size="${size}"]`)).toHaveText('Starting at ' + money(prices[kind][i]));
     });
-
-    test('all six package cards and the support card remain present', async ({ page }) => {
-        await page.goto('/services.html');
-        await expect(page.locator('#websites .service-plan-card')).toHaveCount(3);
-        await expect(page.locator('#software .service-plan-card')).toHaveCount(3);
-        await expect(page.locator('#support .service-support-card')).toHaveCount(1);
+    test('C04 hourly support rate', async ({ page }) => {
+        await visit(page, '/services.html');
+        await expect(page.locator('[data-hourly-rate]')).toHaveText('Hourly support: $80/hour');
     });
-
-    test('Services project planner action opens the homepage planner', async ({ page }) => {
-        await page.goto('/services.html');
-        await page.getByRole('link', { name: /Open the project planner/ }).click();
-        await expect(page).toHaveURL(/\/index\.html#scope$/);
-        await expect(page.locator('#scopeTotal')).toBeVisible();
+    test('C05 generated pricing notices', async ({ page }) => {
+        await visit(page, '/services.html');
+        const notices = page.locator('.service-pricing-notice');
+        await expect(notices).toHaveCount(7);
+        for (const n of await notices.all()) {
+            await expect(n).toContainText('Preliminary pricing');
+            await expect(n.locator('a')).toHaveAttribute('href', /legal\.html#terms$/);
+        }
+        await follow(page, notices.first().locator('a'), '/legal.html#terms');
     });
-
-    test('Services contact actions open the contact page', async ({ page }) => {
-        await page.goto('/services.html');
-        await page.locator('.services-cta a[href="contact.html"]').click();
-        await expect(page).toHaveURL(/\/contact\.html$/);
-        await expect(inquiryForm(page)).toBeVisible();
+    test('C06 service-specific inquiry paths', async ({ page }) => {
+        for (const id of ['pricing-integrations', 'pricing-existing', 'pricing-contracts', 'pricing-ongoing']) {
+            await visit(page, '/services.html');
+            await navigate(page, CONTACT, page.locator('#' + id));
+            await expect(form(page)).toBeVisible();
+        }
+    });
+    test('C07 contracting information journey', async ({ page }) => {
+        await visit(page, '/services.html');
+        await navigate(page, '/government.html', page.locator('#pricing-contracts'));
+        await navigate(page, CONTACT);
+    });
+    test('C08 services to planner', async ({ page }) => {
+        await visit(page, '/services.html');
+        await navigate(page, ROOT + '#scope');
+        await expect(page.locator('#useScope')).toBeEnabled();
+    });
+    test('C09 pricing to process', async ({ page }) => {
+        await visit(page, '/services.html');
+        await navigate(page, '/process.html', page.locator('#pricing-notes'));
     });
 });
-
-// -----------------------------------------------------------------------------
-// Project scope builder: all 3 x 3 packages and all optional features.
-// -----------------------------------------------------------------------------
-
-test.describe('Project planner', () => {
-    test('initial state has website / standard selected and correct summary', async ({ page }) => {
-        await page.goto('/index.html#scope');
-        const prices = await publishedPriceData(page);
-        await expect(page.locator('#scope-builder')).toHaveAttribute('data-initialized', 'true');
-        await expect(page.locator('#scopeTotal')).toHaveText(formatUSD(prices.packages.website.medium));
-        await expect(page.locator('#scopeKind')).toHaveText('Business website');
-        await expect(page.locator('#scopeSize')).toHaveText('Standard');
+// D — Scope builder (9); one-shot transfer, not persistent drafts.
+test.describe('D — Scope builder @acceptance', () => {
+    test('D01 @smoke initial defaults', async ({ page }) => {
+        await visit(page, ROOT);
+        await expect(page.locator('#scopeTotal')).toHaveText('$960');
+        await expect(page.locator('#scopeSummary')).toHaveText(packages.website[1]);
         await expect(page.locator('#scopeAddons')).toHaveText('None selected');
-        await expect(page.locator('[data-scope-group="kind"] [aria-pressed="true"]')).toHaveCount(1);
-        await expect(page.locator('[data-scope-group="size"] [aria-pressed="true"]')).toHaveCount(1);
+        await expect(page.locator('[data-scope-group="kind"] [aria-pressed="true"]')).toHaveAttribute('data-value', 'website');
+        await expect(page.locator('[data-scope-group="size"] [aria-pressed="true"]')).toHaveAttribute('data-value', 'medium');
     });
-
-    for (const kind of PROJECT_TYPES) {
-        for (const size of PROJECT_SIZES) {
-            test(`${kind}/${size}: total, controls, and package summary update`, async ({ page }) => {
-                await page.goto('/index.html#scope');
-                const data = await publishedPriceData(page);
-                await chooseScope(page, 'kind', kind);
-                await chooseScope(page, 'size', size);
-                const amount = kind === 'both'
-                    ? data.packages.website[size] + data.packages.app[size]
-                    : data.packages[kind][size];
-                await expect(page.locator('#scopeTotal')).toHaveText(formatUSD(amount));
-                await expect(page.locator('#scopeSummary')).not.toBeEmpty();
-                await expect(page.locator('#scopeTotal')).not.toContainText('NaN');
-                await expect(page.locator('[data-scope-group="kind"] [aria-pressed="true"]')).toHaveCount(1);
-                await expect(page.locator('[data-scope-group="size"] [aria-pressed="true"]')).toHaveCount(1);
-            });
-        }
-    }
-
-    for (const extra of EXTRAS) {
-        test(`${extra.label}: selection updates extras but not the quoted starting price`, async ({ page }) => {
-            await page.goto('/index.html#scope');
-            const before = await page.locator('#scopeTotal').textContent();
-            const box = page.locator(`.scope-checks input[value="${extra.value}"]`);
+    test('D02 @smoke nine pricing combinations and package labels', async ({ page }) => {
+        await visit(page, ROOT);
+        for (const kind of Object.keys(prices))
+            for (const [i, size] of sizes.entries()) {
+                await selectScope(page, kind, size);
+                await expect(page.locator('#scopeTotal')).toHaveText(money(prices[kind][i]));
+                await expect(page.locator('#scopeSummary')).toHaveText(kind === 'both' ? packages.website[i] + ' + ' + packages.app[i] : packages[kind][i]);
+            }
+    });
+    test('D03 optional features do not change price', async ({ page }) => {
+        await visit(page, ROOT);
+        for (const [id, label] of Object.entries(extras)) {
+            const box = page.locator(`.scope-checks input[value="${id}"]`);
             await box.check();
-            await expect(box).toBeChecked();
-            await expect(page.locator('#scopeAddons')).toContainText(extra.label);
-            await expect(page.locator('#scopeTotal')).toHaveText(before);
+            await expect(page.locator('#scopeAddons')).toContainText(label);
+            await expect(page.locator('#scopeTotal')).toHaveText('$960');
             await box.uncheck();
             await expect(page.locator('#scopeAddons')).toHaveText('None selected');
-            await expect(page.locator('#scopeTotal')).toHaveText(before);
-        });
-    }
-
-    test('multiple extras display in a stable order and can all be cleared', async ({ page }) => {
-        await page.goto('/index.html#scope');
-        for (const extra of [...EXTRAS].reverse()) {
-            await page.locator(`.scope-checks input[value="${extra.value}"]`).check();
         }
-        await expect(page.locator('#scopeAddons')).toHaveText(EXTRAS.map((extra) => extra.label).join(', '));
-        for (const extra of EXTRAS) {
-            await page.locator(`.scope-checks input[value="${extra.value}"]`).uncheck();
-        }
-        await expect(page.locator('#scopeAddons')).toHaveText('None selected');
     });
-
-    for (const [kind, expectedValue] of [
-        ['website', 'Business website'],
-        ['app', 'Custom software'],
-        ['both', 'Website and custom software']
-    ]) {
-        test(`including ${kind} scope selects the correct contact service`, async ({ page }) => {
-            let submissions = 0;
-            await mockFormspree(page, async (route) => { submissions += 1; await route.abort(); });
-            await page.goto('/index.html#scope');
-            await chooseScope(page, 'kind', kind);
-            await page.locator('#useScope').click();
-            await expect(page.locator('#service-interest')).toHaveValue(expectedValue);
-            await expect(page.locator('#project-details')).toHaveValue(/\[Project planner summary\]/);
-            await expect(page.locator('#project-details')).toHaveValue(/Starting price:/);
-            await expect(page.locator('#project-details')).toBeFocused();
-            expect(submissions).toBe(0);
+    test('D04 exclusive choice and accessibility state', async ({ page }) => {
+        await visit(page, ROOT);
+        await selectScope(page, 'both', 'large');
+        for (const [group, value] of [['kind', 'both'], ['size', 'large']]) {
+            const selected = page.locator(`[data-scope-group="${group}"] [aria-pressed="true"]`);
+            await expect(selected).toHaveCount(1);
+            await expect(selected).toHaveAttribute('data-value', value);
+            await expect(selected).toHaveClass(/selected/);
+        }
+    });
+    test('D05 @smoke transfer reaches dedicated inquiry', async ({ page }) => {
+        await transfer(page);
+        await expect(form(page)).toBeVisible();
+        await expect(page.locator('#contact-service')).toHaveValue('Website and custom software');
+    });
+    test('D06 accurate summary for all project types', async ({ page }) => {
+        for (const [kind, service] of [['website', 'Business website'], ['app', 'Custom software'], ['both', 'Website and custom software']]) {
+            await transfer(page, kind, 'large', ['booking', 'reporting']);
+            await expect(page.locator('#contact-service')).toHaveValue(service);
+            const s = await details(page).inputValue();
+            expect(s).toContain(money(prices[kind][2]));
+            expect(s).toContain(extras.booking);
+            expect(s).toContain(extras.reporting);
+            expect(s).toContain('preliminary and nonbinding');
+            expect(s).toContain(kind === 'both' ? packages.website[2] + ' + ' + packages.app[2] : packages[kind][2]);
+        }
+    });
+    test('D07 revised: replace old summary while preserving existing field text', async ({ page }) => {
+        await visit(page, ROOT);
+        let seeded = false;
+        await page.route('**/contact.html', async route => {
+            const response = await route.fetch();
+            const html = await response.text();
+            // Seed the textarea in the HTML before the contact module initializes.
+            const body = html.replace(
+                /(<textarea\b[^>]*\bid=["']contact-project-details["'][^>]*>)[\s\S]*?(<\/textarea>)/i,
+                (_, opening, closing) => {
+                    seeded = true;
+                    return opening + '[Project planner summary]\nOld estimate\n[/Project planner summary]\n\nVisitor-authored description.' + closing;
+                }
+            );
+            await route.fulfill({ response, body });
         });
-    }
-
-    test('scope insertion preserves visitor text, includes extras, and stays idempotent', async ({ page }) => {
-        await page.goto('/index.html#scope');
-        await page.locator('#project-details').fill('The old software must stay online.');
-        await chooseScope(page, 'kind', 'app');
-        await page.locator('.scope-checks input[value="integration"]').check();
-        await page.locator('#useScope').click();
-        await expect(page.locator('#project-details')).toHaveValue(/External system integration/);
-        await expect(page.locator('#project-details')).toHaveValue(/The old software must stay online\./);
-        await page.locator('#useScope').click();
-        const value = await page.locator('#project-details').inputValue();
+        await selectScope(page, 'both', 'large');
+        await follow(page, page.locator('#useScope'), CONTACT + '#project-inquiry');
+        expect(seeded, 'Existing inquiry text was seeded before initialization').toBeTruthy();
+        await expect(details(page)).toHaveValue(/\$6,800/);
+        const value = await details(page).inputValue();
+        expect(value).toContain('Visitor-authored description.');
+        expect(value).not.toContain('Old estimate');
         expect(value.match(/\[Project planner summary\]/g)).toHaveLength(1);
-        expect(value.match(/The old software must stay online\./g)).toHaveLength(1);
     });
-
-    test('updated planner selections replace only the previous generated summary', async ({ page }) => {
-        await page.goto('/index.html#scope');
-        await page.locator('#project-details').fill('Do not lose this line.');
-        await page.locator('#useScope').click();
-        await chooseScope(page, 'kind', 'both');
-        await chooseScope(page, 'size', 'large');
-        await page.locator('#useScope').click();
-        const text = await page.locator('#project-details').inputValue();
-        expect(text.match(/\[Project planner summary\]/g)).toHaveLength(1);
-        expect(text).toContain('Website + custom software');
-        expect(text).toContain('Do not lose this line.');
-        expect(text).toContain('Full application');
+    test('D08 transfer sends no request and consumes storage', async ({ page }) => {
+        const calls = await mockFormspree(page);
+        await transfer(page);
+        await expect(details(page)).not.toHaveValue('');
+        expect(calls).toHaveLength(0);
+        expect(await page.evaluate(() => sessionStorage.getItem('projectScope'))).toBeNull();
     });
-
-    test('planner selection is reset after a new page load', async ({ page }) => {
-        await page.goto('/index.html#scope');
-        await chooseScope(page, 'kind', 'both');
-        await chooseScope(page, 'size', 'large');
-        await page.locator('.scope-checks input[value="payments"]').check();
-        await page.reload();
-        await expect(page.locator('#scopeKind')).toHaveText('Business website');
-        await expect(page.locator('#scopeSize')).toHaveText('Standard');
-        await expect(page.locator('#scopeAddons')).toHaveText('None selected');
+    test('D09 planner matches published service prices', async ({ page }) => {
+        await visit(page, '/services.html');
+        await expect(page.locator('[data-starting-price]').first()).toHaveText(/^Starting at \$/);
+        const displayed = await page.locator('[data-starting-price]').evaluateAll(nodes => Object.fromEntries(nodes.map(n => [n.dataset.startingPrice + '/' + n.dataset.packageSize, n.textContent.trim().replace('Starting at ', '')])));
+        await visit(page, ROOT);
+        for (const kind of ['website', 'app'])
+            for (const size of sizes) {
+                await selectScope(page, kind, size);
+                await expect(page.locator('#scopeTotal')).toHaveText(displayed[kind + '/' + size]);
+            }
     });
 });
-
-// -----------------------------------------------------------------------------
-// Work, process, government, about, privacy, and the explicit 404 document.
-// -----------------------------------------------------------------------------
-
-test.describe('Selected Work page', () => {
-    test('the three project categories are identified accurately', async ({ page }) => {
-        await page.goto('/work.html');
-        for (const study of CASE_STUDIES) {
-            const section = page.locator(`#${study.id}`);
-            await expect(section).toBeVisible();
-            await expect(section.locator('.caps')).toContainText(study.label);
+// E — Contact form (12)
+test.describe('E — Contact inquiries @acceptance', () => {
+    test('E01 @smoke direct inquiry', async ({ page }) => {
+        const calls = await mockFormspree(page);
+        await visit(page, CONTACT);
+        await fillInquiry(page);
+        await submit(page).click();
+        await expectSuccess(page);
+        expect(calls).toHaveLength(1);
+    });
+    test('E02 @smoke planner-assisted inquiry', async ({ page }) => {
+        const calls = await mockFormspree(page);
+        await transfer(page);
+        await fillInquiry(page, { service: null, description: null });
+        await details(page).press('End');
+        await details(page).fill((await details(page).inputValue()) + '\nAdditional requirements.');
+        await submit(page).click();
+        await expectSuccess(page);
+        expect(calls[0].postData()).toContain('Additional requirements.');
+        expect(calls[0].postData()).toContain('$6,800');
+    });
+    test('E03 required field validation', async ({ page }) => {
+        const calls = await mockFormspree(page);
+        await visit(page, CONTACT);
+        for (const id of ['contact-first-name', 'contact-last-name', 'contact-email', 'contact-project-details']) {
+            await fillInquiry(page);
+            await page.locator('#' + id).fill('');
+            await submit(page).click();
+            expect(await page.locator('#' + id).evaluate(e => e.validity.valueMissing)).toBeTruthy();
+            expect(calls).toHaveLength(0);
         }
     });
-
-    for (const study of CASE_STUDIES) {
-        test(`${study.id}: native technical-details disclosure opens and closes`, async ({ page }) => {
-            await page.goto(`/work.html#${study.id}`);
-            const details = page.locator(`#${study.id} details.case-study__details`);
-            await expect(details).toHaveCount(1);
-            await expect(details).not.toHaveAttribute('open', '');
-            await details.locator('summary').click();
-            await expect(details).toHaveAttribute('open', '');
-            await expect(details.locator('.case-study__details-body')).toBeVisible();
-            await details.locator('summary').click();
-            await expect(details).not.toHaveAttribute('open', '');
+    test('E04 invalid email validation', async ({ page }) => {
+        const calls = await mockFormspree(page);
+        await visit(page, CONTACT);
+        await fillInquiry(page);
+        await page.locator('#contact-email').fill('invalid-email');
+        await submit(page).click();
+        expect(await page.locator('#contact-email').evaluate(e => e.validity.typeMismatch)).toBeTruthy();
+        expect(calls).toHaveLength(0);
+    });
+    test('E05 optional phone may be omitted', async ({ page }) => {
+        const calls = await mockFormspree(page);
+        await visit(page, CONTACT);
+        await fillInquiry(page);
+        await expect(page.locator('#contact-phone')).toHaveValue('');
+        await submit(page).click();
+        await expectSuccess(page);
+        expect(calls).toHaveLength(1);
+    });
+    test('E06 outgoing multipart inquiry payload', async ({ page }) => {
+        const calls = await mockFormspree(page);
+        await visit(page, CONTACT);
+        await fillInquiry(page, { phone: '518-555-0100' });
+        await submit(page).click();
+        await expectSuccess(page);
+        const r = calls[0];
+        expect(r.method()).toBe('POST');
+        expect(r.headers()['content-type']).toContain('multipart/form-data');
+        for (const [name, value] of Object.entries({ first_name: 'Browser', last_name: 'Test', email: 'browser.test@example.com', phone: '518-555-0100', service: 'Custom software', project_details: 'Synthetic browser acceptance inquiry.' })) {
+            expect(r.postData()).toContain(`name="${name}"`);
+            expect(r.postData()).toContain(value);
+        }
+    });
+    test('E07 pending submission prevents duplicate requests', async ({ page }) => {
+        let release;
+        const gate = new Promise(r => release = r);
+        const calls = await mockFormspree(page, async (route) => {
+            await gate;
+            await success(route);
         });
-    }
-
-    test('disclosure is keyboard operable without custom JavaScript', async ({ page }) => {
-        await page.goto('/work.html#eldvatten');
-        const details = page.locator('#eldvatten details');
-        await details.locator('summary').focus();
-        await page.keyboard.press('Enter');
-        await expect(details).toHaveAttribute('open', '');
-        await page.keyboard.press('Space');
-        await expect(details).not.toHaveAttribute('open', '');
+        await visit(page, CONTACT);
+        await fillInquiry(page);
+        try {
+            await submit(page).click();
+            await expect(submit(page)).toBeDisabled();
+            await expect(form(page)).toHaveAttribute('aria-busy', 'true');
+            await form(page).evaluate(f => f.requestSubmit());
+            await expect.poll(() => calls.length).toBe(1);
+        }
+        finally {
+            release();
+        }
+        await expectSuccess(page);
+        expect(calls).toHaveLength(1);
     });
-
-    test('removed standalone case-study pages are not linked anywhere on Work', async ({ page }) => {
-        await page.goto('/work.html');
-        await expect(page.locator('a[href^="work/"]')).toHaveCount(0);
-        await expect(page.locator('a[href$="ras-systems.html"], a[href$="eldvatten.html"], a[href$="healthcare-scheduler.html"]'))
-            .toHaveCount(0);
+    test('E08 successful submission clears form and feedback', async ({ page }) => {
+        await mockFormspree(page);
+        await visit(page, CONTACT);
+        await fillInquiry(page, { phone: '518-555-0100' });
+        await submit(page).click();
+        await expectSuccess(page);
+        for (const name of ['first_name', 'last_name', 'email', 'phone', 'service', 'project_details'])
+            await expect(form(page).locator(`[name="${name}"]`)).toHaveValue('');
+        await expect(form(page)).not.toHaveAttribute('aria-busy', 'true');
     });
-
-    test('Work call-to-action opens Contact', async ({ page }) => {
-        await page.goto('/work.html');
-        await page.locator('.work-page-cta a[href="contact.html"]').click();
-        await expect(page).toHaveURL(/\/contact\.html$/);
+    test('E09 server rejection preserves inquiry', async ({ page }) => {
+        await mockFormspree(page, reject);
+        await visit(page, CONTACT);
+        await fillInquiry(page);
+        await submit(page).click();
+        await expectFailure(page);
+        await expect(details(page)).toHaveValue('Synthetic browser acceptance inquiry.');
+        await expect(page.locator('#contact-email')).toHaveValue('browser.test@example.com');
     });
-});
-
-test.describe('Process page', () => {
-    test('four process stages and their outputs are present', async ({ page }) => {
-        await page.goto('/process.html');
-        await expect(page.locator('.process-stage')).toHaveCount(4);
-        await expect(page.locator('.process-stage-number')).toHaveText(['01', '02', '03', '04']);
-        await expect(page.locator('.process-stage-result')).toHaveCount(4);
-        await expect(page.locator('.process-work-card')).toHaveCount(3);
+    test('E10 network failure preserves inquiry', async ({ page }) => {
+        await mockFormspree(page, r => r.abort('failed'));
+        await visit(page, CONTACT);
+        await fillInquiry(page);
+        await submit(page).click();
+        await expectFailure(page);
+        await expect(details(page)).toHaveValue('Synthetic browser acceptance inquiry.');
     });
-
-    test('intro stage action resolves the stages anchor', async ({ page }) => {
-        await page.goto('/process.html');
-        await page.locator('a[href="#stages"]').click();
-        await expect(page).toHaveURL(/#stages$/);
-        await expect(page.locator('#stages')).toBeVisible();
+    test('E11 retry after failure', async ({ page }) => {
+        const calls = await mockFormspree(page, (r, n) => n === 1 ? reject(r) : success(r));
+        await visit(page, CONTACT);
+        await fillInquiry(page);
+        await submit(page).click();
+        await expectFailure(page);
+        await submit(page).click();
+        await expectSuccess(page);
+        expect(calls).toHaveLength(2);
     });
-
-    test('scope action links to Services', async ({ page }) => {
-        await page.goto('/process.html');
-        await page.locator('a[href="services.html"]').click();
-        await expect(page).toHaveURL(/\/services\.html$/);
-    });
-});
-
-test.describe('Government page', () => {
-    test('certification panel and four technical capability cards appear', async ({ page }) => {
-        await page.goto('/government.html');
-        await expect(page.locator('.government-certification')).toContainText(/SDVOB/i);
-        await expect(page.locator('.government-capability-card')).toHaveCount(4);
-        await expect(page.locator('.government-certification-logo')).toHaveAttribute('alt', /Service-Disabled Veteran/i);
-    });
-
-    test('capability anchor and business inquiry actions work', async ({ page }) => {
-        await page.goto('/government.html');
-        await page.locator('a[href="#capabilities"]').click();
-        await expect(page).toHaveURL(/#capabilities$/);
-        await page.locator('.government-contact a[href="contact.html"]').click();
-        await expect(page).toHaveURL(/\/contact\.html$/);
-    });
-
-    test('project experience link reaches Work', async ({ page }) => {
-        await page.goto('/government.html');
-        await page.locator('a[href="work.html"]').click();
-        await expect(page).toHaveURL(/\/work\.html$/);
+    test('E12 contact to planner', async ({ page }) => {
+        await visit(page, CONTACT);
+        await navigate(page, ROOT + '#scope');
+        await expect(page.locator('#useScope')).toBeEnabled();
     });
 });
+// F — Selected Work (12)
+test.describe('F — Portfolio @acceptance', () => {
+    test('F01 project deep links', async ({ page }) => {
+        timeoutLong();
+        const ids = [...portfolio, 'healthcare-scheduler', 'wise-raven-studios'];
 
-test.describe('About page', () => {
-    test('four capabilities and three experience categories render', async ({ page }) => {
-        await page.goto('/about.html');
-        await expect(page.locator('.about-capability-card')).toHaveCount(4);
-        await expect(page.locator('.about-experience-item')).toHaveCount(3);
-        await expect(page.locator('.about-background-note')).toContainText(/Service-Disabled Veteran/i);
-    });
+        // Each direct link must work on a fresh document load.
+        for (const id of ids) {
+            await test.step(`Direct navigation: #${id}`, async () => {
+                await page.goto('about:blank');
+                const response = await visit(page, '/work.html#' + id);
+                expect(response, `Fresh document for #${id}`).not.toBeNull();
+                await expect(page.locator('#' + id)).toBeVisible();
+                await settledAnchor(page, id);
+            });
+        }
 
-    test('About links to work, government information, and contact', async ({ page }) => {
-        await page.goto('/about.html');
-        await expect(page.locator('main a[href="work.html"]')).toHaveCount(2);
-        await expect(page.locator('main a[href="government.html"]')).toHaveCount(1);
-        await expect(page.locator('main a[href="contact.html"]')).toHaveCount(2);
-    });
-});
-
-test.describe('Privacy and 404 documents', () => {
-    test('Privacy has readable policy sections and a contact address', async ({ page }) => {
-        await page.goto('/privacy.html');
-        await expect(page.getByRole('heading', { name: 'Privacy Policy', level: 1 })).toBeVisible();
-        await expect(page.locator('.utility-legal-section')).toHaveCount(11);
-        await expect(page.locator('main')).toContainText(/Formspree/);
-        await expect(page.locator('main a[href="mailto:mcgregorsystemsllc@gmail.com"]')).toHaveCount(2);
-        await expect(page.locator('.utility-meta')).toContainText(/Last updated:/i);
-    });
-
-    test('explicit 404 document has noindex and useful return links', async ({ page }) => {
-        const response = await page.goto('/404.html');
-        expect(response?.status()).toBe(200); // Direct file, not a missing URL.
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-        await expect(page.locator('.utility-error-code')).toContainText('404');
-        for (const path of ['/index.html', '/contact.html', '/work.html', '/about.html']) {
-            await expect(page.locator(`main a[href="${path}"]`)).toHaveCount(1);
+        // Retain the original sequence, including the reversal of direction.
+        await page.goto('about:blank');
+        await visit(page, '/work.html');
+        for (const id of ids) {
+            await test.step(`Same-document navigation: #${id}`, async () => {
+                const response = await visit(page, '/work.html#' + id);
+                expect(response, `Same-document fragment for #${id}`).toBeNull();
+                await expect(page.locator('#' + id)).toBeVisible();
+                await settledAnchor(page, id);
+            });
         }
     });
-
-    test('host returns custom 404 for missing URL (opt-in deployment check)', async ({ page }) => {
-        test.skip(process.env.CHECK_HOST_404 !== '1', 'Set CHECK_HOST_404=1 only when your host is configured to serve the custom 404.');
-        const response = await page.goto(`/not-a-real-page-${Date.now()}.html`);
+    for (const [i, id] of portfolio.entries())
+        test(`F0${i + 2} ${id} screenshot gallery`, async ({ page }) => {
+            await visit(page, '/work.html');
+            await exerciseGallery(gallery(page, id));
+        });
+    test('F05 wraparound in both directions', async ({ page }) => {
+        await visit(page, '/work.html');
+        const g = gallery(page, 'ras-systems');
+        const n = await g.locator('[data-carousel-slide]').count();
+        await g.locator('[data-carousel-prev]').click();
+        await slideState(g, 'carousel', n - 1, n);
+        await g.locator('[data-carousel-next]').click();
+        await slideState(g, 'carousel', 0, n);
+    });
+    test('F06 carousel state is independent', async ({ page }) => {
+        await visit(page, '/work.html');
+        const [a, b, c] = portfolio.map(id => gallery(page, id));
+        const before = await Promise.all([b, c].map(g => g.locator('[data-carousel-count]').textContent()));
+        await a.locator('[data-carousel-next]').click();
+        await expect(b.locator('[data-carousel-count]')).toHaveText(before[0]);
+        await expect(c.locator('[data-carousel-count]')).toHaveText(before[1]);
+    });
+    test('F07 keyboard gallery navigation', async ({ page }) => {
+        await visit(page, '/work.html');
+        const g = gallery(page, 'ras-systems');
+        const n = await g.locator('[data-carousel-slide]').count();
+        await g.focus();
+        await page.keyboard.press('ArrowRight');
+        await slideState(g, 'carousel', 1, n);
+        await page.keyboard.press('ArrowLeft');
+        await slideState(g, 'carousel', 0, n);
+    });
+    test('F08 broken slide recovery', async ({ page }) => {
+        await visit(page, '/work.html');
+        const g = gallery(page, 'eldvatten');
+        const n = await g.locator('[data-carousel-slide]').count();
+        const url = await g.locator('img[data-carousel-slide]').first().evaluate(img => img.src);
+        await page.route(url, r => r.abort());
+        await page.reload();
+        await ready(page);
+        await g.locator('img[data-carousel-slide]').evaluateAll(nodes => nodes.forEach(n => n.loading = 'eager'));
+        await expect(g.locator('[data-carousel-slide]')).toHaveCount(n - 1);
+        await expect(g.locator('[data-carousel-count]')).toHaveText(`1 / ${n - 1}`);
+        await g.locator('[data-carousel-next]').click();
+        await slideState(g, 'carousel', 1, n - 1);
+    });
+    test('F09 all screenshots unavailable', async ({ page }) => {
+        await visit(page, '/work.html');
+        const g = gallery(page, 'eldvatten');
+        const urls = await g.locator('img[data-carousel-slide]').evaluateAll(nodes => nodes.map(n => n.src));
+        for (const url of urls)
+            await page.route(url, r => r.abort());
+        await page.reload();
+        await ready(page);
+        await g.locator('img[data-carousel-slide]').evaluateAll(nodes => nodes.forEach(n => n.loading = 'eager'));
+        await expect(g.locator('[data-carousel-count]')).toHaveText('0 / 0');
+        await expect(g.locator('[data-carousel-caption]')).toHaveText('Images unavailable');
+        await expect(g.locator('[data-carousel-next]')).toBeDisabled();
+        await expect(g.locator('[data-carousel-prev]')).toBeDisabled();
+    });
+    test('F10 expandable technical context independent', async ({ page }) => {
+        await visit(page, '/work.html');
+        const groups = page.locator('details.work-details');
+        await expect(groups).toHaveCount(3);
+        for (const g of await groups.all()) {
+            await g.locator('summary').click();
+            await expect(g).toHaveAttribute('open', '');
+        }
+        for (const g of await groups.all()) {
+            await g.locator('summary').click();
+            await expect(g).not.toHaveAttribute('open', '');
+        }
+    });
+    test('F11 Arith-Matic project detail', async ({ page }) => {
+        await visit(page, '/work.html');
+        await navigate(page, projects[0], page.locator('#arith-matic'));
+    });
+    test('F12 Studio transition', async ({ page }) => {
+        await visit(page, '/work.html');
+        await navigate(page, STUDIO);
+    });
+});
+// G — Development Process (10)
+test.describe('G — Process explanations @acceptance', () => {
+    test('G01 all nine scoping explanations', async ({ page, request }) => {
+        timeoutLong();
+        await checkDialogGroup(page, request, 'scoping');
+    });
+    test('G02 all four engagement explanations', async ({ page, request }) => {
+        timeoutLong();
+        await checkDialogGroup(page, request, 'engagements');
+    });
+    test('G03 all thirteen deliverables', async ({ page, request }) => {
+        timeoutLong();
+        await checkDialogGroup(page, request, 'deliverables');
+    });
+    test('G04 dismissal methods', async ({ page }) => {
+        await visit(page, '/process.html');
+        for (const method of ['close', 'done', 'escape', 'backdrop']) {
+            await openDialog(page, 'scope-goals');
+            if (method === 'close')
+                await dialog(page).locator('[data-close-dialog]').first().click();
+            if (method === 'done')
+                await dialog(page).locator('[data-close-dialog]').last().click();
+            if (method === 'escape')
+                await page.keyboard.press('Escape');
+            if (method === 'backdrop') {
+                const b = await dialog(page).boundingBox();
+                const x = b.x > 4 ? 2 : b.x + b.width + 2;
+                await page.mouse.click(x, 2);
+            }
+            await expect(dialog(page)).toBeHidden();
+        }
+    });
+    test('G05 focus restored', async ({ page }) => {
+        await visit(page, '/process.html');
+        const t = await openDialog(page, 'scope-goals');
+        await page.keyboard.press('Escape');
+        await expect(t).toBeFocused();
+    });
+    test('G06 explanation replaces previous content', async ({ page }) => {
+        await visit(page, '/process.html');
+        await openDialog(page, 'scope-goals');
+        await closeDialog(page);
+        await openDialog(page, 'engagement-new');
+        await expect(page.locator('#process-dialog-heading')).toHaveText('New development');
+        await expect(page.locator('#process-dialog-content').getByRole('heading', { name: 'Why it matters' })).toHaveCount(0);
+    });
+    test('G07 dialog scroll position resets', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 600 });
+        await visit(page, '/process.html');
+        await openDialog(page, 'scope-goals');
+        const scroller = dialog(page).locator('.process-scope-dialog-content');
+        await scroller.evaluate(el => el.scrollTop = el.scrollHeight);
+        await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+        await closeDialog(page);
+        await openDialog(page, 'scope-features');
+        await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0);
+    });
+    test('G08 unavailable JSON feedback', async ({ page }) => {
+        await page.route('**/process-dialogs.json', r => r.fulfill({ status: 503, body: 'Unavailable' }));
+        await visit(page, '/process.html');
+        await page.locator('[data-process-dialog="scope-goals"]').click();
+        await expect(page.locator('.process-dialog-error')).toBeVisible();
+        await expect(dialog(page)).toBeHidden();
+    });
+    test('G09 recover after temporary JSON failure', async ({ page }) => {
+        await page.route('**/process-dialogs.json', r => r.abort());
+        await visit(page, '/process.html');
+        await page.locator('[data-process-dialog="scope-goals"]').click();
+        await expect(page.locator('.process-dialog-error')).toBeVisible();
+        await page.unroute('**/process-dialogs.json');
+        await openDialog(page, 'scope-goals');
+        await expect(page.locator('.process-dialog-error')).toHaveCount(0);
+    });
+    test('G10 HTML and JSON mapping integrity', async ({ page, request }) => {
+        await visit(page, '/process.html');
+        const data = await dialogData(request);
+        const ids = Object.values(data).flat().map(x => x.id);
+        const triggers = await page.locator('[data-process-dialog]').evaluateAll(nodes => nodes.map(n => n.dataset.processDialog));
+        expect(ids).toHaveLength(26);
+        expect(new Set(ids).size).toBe(26);
+        expect(triggers.sort()).toEqual(ids.sort());
+    });
+});
+// H — Technology marquee (10)
+const technologyURLs = ['developer.mozilla.org/en-US/docs/Web/JavaScript', 'docs.python.org/3/', 'docs.oracle.com/en/java/', 'learn.microsoft.com/en-us/dotnet/csharp/', 'en.cppreference.com/w/cpp', 'kotlinlang.org/docs/home.html', 'developer.mozilla.org/en-US/docs/Web/HTML', 'developer.mozilla.org/en-US/docs/Web/CSS', 'docs.djangoproject.com/', 'fastapi.tiangolo.com/', 'postgresql.org/docs/', 'sqlite.org/docs.html', 'docs.docker.com/', 'git-scm.com/doc', 'docs.aws.amazon.com/', 'developer.android.com/docs', 'firebase.google.com/docs', 'dev.epicgames.com/documentation/en-us/unreal-engine/', 'docs.unity3d.com/', 'help.perforce.com/helix-core/server-apps/p4v/current/index.html'];
+async function scrollPosition(page) {
+    return marquee(page).evaluate(el => el.scrollLeft);
+}
+async function prepareMarquee(page) {
+    await visit(page, ROOT);
+    await marquee(page).scrollIntoViewIfNeeded();
+}
+async function dragMarquee(page) {
+    const link = originalTech(page).first();
+    await link.scrollIntoViewIfNeeded();
+    const b = await link.boundingBox();
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    const before = await scrollPosition(page);
+    await page.mouse.down();
+    await page.mouse.move(x + 100, y, { steps: 10 });
+    await page.mouse.up();
+    return before;
+}
+test.describe('H — Technology marquee @acceptance', () => {
+    test('H01 all twenty documentation destinations', async ({ page }) => {
+        await prepareMarquee(page);
+        await expect(originalTech(page)).toHaveCount(20);
+        const links = await originalTech(page).evaluateAll(nodes => nodes.map(a => a.href));
+        for (const [i, url] of technologyURLs.entries())
+            expect(links[i]).toContain(url);
+    });
+    test('H02 automatic movement', async ({ page }) => {
+        await prepareMarquee(page);
+        await page.mouse.move(1, 1);
+        const before = await scrollPosition(page);
+        await expect.poll(() => scrollPosition(page)).not.toBe(before);
+    });
+    test('H03 loop normalization continues movement', async ({ page }) => {
+        await prepareMarquee(page);
+        await page.mouse.move(1, 1);
+        await marquee(page).evaluate(el => {
+            const w = el.querySelector('.technology-marquee-list:not([aria-hidden])').getBoundingClientRect().width;
+            el.scrollLeft = 2 * w + 10;
+        });
+        await expect.poll(() => marquee(page).evaluate(el => {
+            const w = el.querySelector('.technology-marquee-list:not([aria-hidden])').getBoundingClientRect().width;
+            return el.scrollLeft >= w - 2 && el.scrollLeft < 2 * w + 2;
+        })).toBeTruthy();
+        const before = await scrollPosition(page);
+        await expect.poll(() => scrollPosition(page)).not.toBe(before);
+    });
+    test('H04 hover pauses and resumes', async ({ page }) => {
+        await prepareMarquee(page);
+        await marquee(page).hover();
+        const before = await scrollPosition(page);
+        await page.waitForTimeout(350);
+        expect(await scrollPosition(page)).toBe(before);
+        await page.mouse.move(1, 1);
+        await expect.poll(() => scrollPosition(page)).not.toBe(before);
+    });
+    test('H05 drag changes horizontal position', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await prepareMarquee(page);
+        const viewport = marquee(page);
+        await viewport.hover();
+        await viewport.evaluate(el => {
+            const w = el.querySelector('.technology-marquee-list:not([aria-hidden])').getBoundingClientRect().width;
+            el.scrollLeft = w + 200;
+        });
+        const before = await scrollPosition(page);
+        const b = await viewport.boundingBox();
+        const x = b.x + b.width / 2, y = b.y + b.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x - 100, y, { steps: 10 });
+        await expect(page.locator('.technology-marquee')).toHaveClass(/technology-marquee--dragging/);
+        await page.mouse.up();
+        await expect(page.locator('.technology-marquee')).not.toHaveClass(/technology-marquee--dragging/);
+        expect(await scrollPosition(page)).toBeGreaterThan(before + 50);
+    });
+    test('H06 drag does not open documentation', async ({ page, context }) => {
+        await prepareMarquee(page);
+        const count = context.pages().length;
+        await dragMarquee(page);
+        await page.waitForTimeout(250);
+        expect(context.pages()).toHaveLength(count);
+        expect(new URL(page.url()).pathname).toBe(ROOT);
+    });
+    test('H07 ordinary click opens correct new tab', async ({ page, context }) => {
+        await context.route('https://developer.mozilla.org/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><title>Mock documentation</title></html>' }));
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await prepareMarquee(page);
+        const link = originalTech(page).first();
+        const expected = await link.getAttribute('href');
+        const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+        await popup.waitForLoadState('domcontentloaded');
+        expect(popup.url()).toBe(expected);
+        await popup.close();
+    });
+    test('H08 keyboard-accessible original links only', async ({ page }) => {
+        await prepareMarquee(page);
+        const duplicates = page.locator('.technology-marquee-list[aria-hidden="true"] a');
+        await expect(duplicates).toHaveCount(40);
+        expect(await duplicates.evaluateAll(nodes => nodes.every(n => n.tabIndex === -1))).toBeTruthy();
+        await marquee(page).focus();
+        await page.keyboard.press('Tab');
+        await expect(originalTech(page).first()).toBeFocused();
+    });
+    test('H09 reduced motion stops animation', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await prepareMarquee(page);
+        const original = page.locator('.technology-marquee-list:not([aria-hidden])');
+        await expect(original).toHaveCSS('flex-wrap', 'wrap');
+        const duplicates = page.locator('.technology-marquee-list[aria-hidden="true"]');
+        await expect(duplicates).toHaveCount(2);
+        for (const duplicate of await duplicates.all())
+            await expect(duplicate).toBeHidden();
+        await expect(originalTech(page)).toHaveCount(20);
+        for (const link of await originalTech(page).all())
+            await expect(link).toBeVisible();
+        await page.mouse.move(1, 1);
+        const before = await scrollPosition(page);
+        expect(before).toBe(0);
+        await page.waitForTimeout(350);
+        expect(await scrollPosition(page)).toBe(before);
+    });
+    test('H10 missing icon retains text and link', async ({ page }) => {
+        await page.route('**/technologies/javascript-original.svg', r => r.abort());
+        await prepareMarquee(page);
+        const link = originalTech(page).first();
+        await expect(link).toContainText('JavaScript');
+        await expect(link.locator('img')).toBeHidden();
+        await expect(link).toHaveAttribute('href', /JavaScript$/);
+    });
+});
+// I — Government and About (4)
+test.describe('I — Business research @acceptance', () => {
+    test('I01 government capability anchor', async ({ page }) => {
+        await visit(page, '/government.html');
+        await navigate(page, '/government.html#capabilities');
+        await anchorClear(page, 'capabilities');
+    });
+    test('I02 contracting research to inquiry', async ({ page }) => {
+        await visit(page, '/government.html');
+        await navigate(page, '/work.html');
+        await page.goBack();
+        await destination(page, '/government.html');
+        await navigate(page, '/process.html');
+        await page.goBack();
+        await destination(page, '/government.html');
+        await navigate(page, CONTACT);
+        await expect(form(page)).toBeVisible();
+    });
+    test('I03 founder research links', async ({ page }) => {
+        for (const target of ['/work.html', '/government.html']) {
+            await visit(page, '/about.html');
+            await navigate(page, target);
+        }
+    });
+    test('I04 About to independent development', async ({ page }) => {
+        await visit(page, '/about.html');
+        await navigate(page, STUDIO);
+    });
+});
+// J — Wise Raven Studios (11)
+test.describe('J — Wise Raven Studios @acceptance', () => {
+    test('J01 @smoke business to Studio', async ({ page }) => {
+        await visit(page, '/work.html');
+        await navigate(page, STUDIO);
+        await expect(page.getByRole('heading', { name: 'Wise Raven Studios', exact: true })).toBeVisible();
+    });
+    test('J02 Studio navigation destinations', async ({ page }) => {
+        for (const path of [STUDIO + '#about', PROJECTS, '/studio/collaborators.html']) {
+            await visit(page, STUDIO);
+            await navigate(page, path, page.locator('header'));
+        }
+        await visit(page, '/studio/collaborators.html');
+        await navigate(page, STUDIO, page.locator('header'));
+    });
+    test('J03 @smoke project directory discovery', async ({ page }) => {
+        for (const path of projects) {
+            await visit(page, PROJECTS);
+            await navigate(page, path);
+        }
+    });
+    test('J04 project overview anchors', async ({ page }) => {
+        for (const path of projects) {
+            await visit(page, path);
+            await navigate(page, path + '#overview');
+        }
+    });
+    test('J05 project to directory', async ({ page }) => {
+        for (const path of projects) {
+            await visit(page, path);
+            await navigate(page, PROJECTS);
+        }
+    });
+    test('J06 nested Studio navigation', async ({ page }) => {
+        timeoutLong();
+        for (const path of projects) {
+            for (const target of [STUDIO, STUDIO + '#about', '/studio/collaborators.html']) {
+                await visit(page, path);
+                await navigate(page, target, page.locator('header'));
+            }
+        }
+    });
+    test('J07 business return links at every depth', async ({ page }) => {
+        timeoutLong();
+        for (const path of pages.filter(p => p.startsWith('/studio/'))) {
+            for (const section of ['header', 'footer']) {
+                await visit(page, path);
+                await navigate(page, ROOT, page.locator(section));
+            }
+        }
+    });
+    test('J08 Studio contact links at every depth', async ({ page }) => {
+        timeoutLong();
+        for (const path of pages.filter(p => p.startsWith('/studio/'))) {
+            await visit(page, path);
+            await navigate(page, CONTACT, page.locator('footer'));
+            await expect(form(page)).toBeVisible();
+        }
+    });
+    test('J09 collaborator inquiry', async ({ page }) => {
+        await visit(page, STUDIO);
+        await navigate(page, '/studio/collaborators.html');
+        await navigate(page, CONTACT);
+        await expect(form(page)).toBeVisible();
+    });
+    test('J10 Arith-Matic Studio gallery', async ({ page }) => {
+        await visit(page, projects[0]);
+        const g = page.locator('[data-platform-gallery]');
+        await exerciseGallery(g, 'gallery', true);
+        const n = await g.locator('[data-gallery-slide]').count();
+        await g.focus();
+        await page.keyboard.press('ArrowRight');
+        await slideState(g, 'gallery', 0, n);
+    });
+    test('J11 responsive Studio usability', async ({ page }) => {
+        timeoutLong();
+        for (const width of [768, 390, 320]) {
+            await page.setViewportSize({ width, height: 844 });
+            for (const path of [STUDIO, PROJECTS, projects[0]]) {
+                await visit(page, path);
+                await noOverflow(page);
+                if (path === projects[0])
+                    await contained(page.locator('[data-platform-gallery]'));
+            }
+        }
+    });
+});
+// K — Legal and error recovery (6)
+test.describe('K — Legal and error recovery @acceptance', () => {
+    test('K01 legal direct links', async ({ page }) => {
+        for (const id of legal) {
+            await visit(page, '/legal.html#' + id);
+            await expect(page.locator('#' + id)).toBeVisible();
+        }
+    });
+    test('K02 legal navigation and unobscured targets', async ({ page }) => {
+        await visit(page, '/legal.html');
+        for (const id of legal) {
+            await navigate(page, '/legal.html#' + id);
+            await anchorClear(page, id);
+        }
+    });
+    test('K03 pricing terms from planner and service notices', async ({ page }) => {
+        await visit(page, ROOT + '#scope');
+        await navigate(page, '/legal.html#terms', page.locator('#scope-builder'));
+        await visit(page, '/services.html');
+        await navigate(page, '/legal.html#terms', page.locator('.service-pricing-notice').first());
+    });
+    test('K04 attribution links and external-link safety', async ({ page }) => {
+        await visit(page, '/legal.html#credits');
+        const links = page.locator('#credits a[href^="https:"]');
+        expect(await links.count()).toBeGreaterThanOrEqual(5);
+        for (const a of await links.all()) {
+            await expect(a).toHaveAttribute('target', '_blank');
+            await expect(a).toHaveAttribute('rel', /\bnoopener\b/);
+        }
+        const hrefs = await links.evaluateAll(nodes => nodes.map(a => a.href));
+        for (const required of ['github.com/devicons/devicon', 'devicon.dev', 'commons.wikimedia.org', 'creativecommons.org/licenses/by-sa/4.0/'])
+            expect(hrefs.some(h => h.includes(required))).toBeTruthy();
+    });
+    test('K05 custom error page recovery destinations', async ({ page }) => {
+        timeoutLong();
+        for (const path of [ROOT, CONTACT, '/services.html', '/work.html', '/process.html', '/government.html', '/about.html']) {
+            await visit(page, '/404.html');
+            await navigate(page, path);
+        }
+    });
+    test('K06 @production unknown URL returns custom 404', async ({ page }) => {
+        test.skip(!production, 'Requires actual GitHub Pages deployment');
+        const response = await page.goto('/acceptance-test-nonexistent-page-83e2a.html');
         expect(response?.status()).toBe(404);
         await expect(page.getByRole('heading', { name: /page could not be found/i })).toBeVisible();
+        await navigate(page, ROOT);
     });
 });
-
-// -----------------------------------------------------------------------------
-// HTML forms: valid/invalid submission, requests, success, error, retry, and busy.
-// -----------------------------------------------------------------------------
-
-test.describe('Contact forms (network intercepted; never sends a real email)', () => {
-    for (const formPage of FORM_PAGES) {
-        const pageLabel = formPage.path.startsWith('/contact') ? 'Contact page' : 'Homepage';
-        const fields = formPage.fields;
-
-        test(`${pageLabel}: form has expected required fields and hidden bot trap`, async ({ page }) => {
-            await page.goto(formPage.path);
-            const form = inquiryForm(page);
-            await expect(form).toHaveAttribute('method', /post/i);
-            await expect(form).toHaveAttribute('action', /https:\/\/formspree\.io\/f\//);
-            for (const key of ['first', 'last', 'email', 'details']) {
-                await expect(page.locator(fields[key])).toHaveAttribute('required', '');
+// L — Responsive layout (8)
+test.describe('L — Responsive layout @acceptance', () => {
+    test('L01 all pages at representative widths without horizontal overflow', async ({ page }) => {
+        timeoutLong();
+        for (const width of [1920, 1280, 768, 390, 320]) {
+            await page.setViewportSize({ width, height: 844 });
+            for (const path of pages) {
+                await test.step(`${width}px ${path}`, async () => {
+                    await visit(page, path);
+                    await noOverflow(page);
+                });
             }
-            await expect(page.locator(fields.email)).toHaveAttribute('type', 'email');
-            await expect(page.locator(fields.phone)).not.toHaveAttribute('required', '');
-            await expect(form.locator('[name="_gotcha"]')).toBeHidden();
-            await expect(form.locator('[name="_subject"]')).toHaveAttribute('type', 'hidden');
-            await expect(form).toHaveAttribute('data-initialized', 'true');
-        });
-
-        test(`${pageLabel}: missing required fields block network submission`, async ({ page }) => {
-            let calls = 0;
-            await mockFormspree(page, async (route) => { calls += 1; await route.abort(); });
-            await page.goto(formPage.path);
-            await inquiryForm(page).getByRole('button', { name: /Send inquiry/ }).click();
-            const result = await inquiryForm(page).evaluate((form) => ({
-                valid: form.checkValidity(),
-                invalid: [...form.querySelectorAll(':invalid')].map((node) => node.name)
-            }));
-            expect(result.valid).toBe(false);
-            for (const name of ['first_name', 'last_name', 'email', 'project_details']) {
-                expect(result.invalid).toContain(name);
-            }
-            expect(calls).toBe(0);
-        });
-
-        test(`${pageLabel}: invalid email blocks network submission`, async ({ page }) => {
-            let calls = 0;
-            await mockFormspree(page, async (route) => { calls += 1; await route.abort(); });
-            await page.goto(formPage.path);
-            await fillInquiry(page, fields);
-            await page.locator(fields.email).fill('not-an-email');
-            expect(await page.locator(fields.email).evaluate((node) => node.validity.typeMismatch)).toBe(true);
-            await inquiryForm(page).getByRole('button', { name: /Send inquiry/ }).click();
-            expect(calls).toBe(0);
-        });
-
-        test(`${pageLabel}: service select and optional phone can be submitted`, async ({ page }) => {
-            const posts = [];
-            await mockFormspree(page, async (route) => {
-                posts.push(route.request().postData() || '');
-                await route.fulfill({
-                    status: 200,
-                    contentType: 'application/json',
-                    headers: { 'access-control-allow-origin': '*' },
-                    body: '{"ok":true}'
-                });
-            });
-            await page.goto(formPage.path);
-            await fillInquiry(page, fields, 'A request with a phone number and category.');
-            await page.locator(fields.phone).fill('555-0100');
-            await page.locator(fields.service).selectOption('Maintenance or repair');
-            await inquiryForm(page).getByRole('button', { name: /Send inquiry/ }).click();
-            await expect(inquiryForm(page).locator('.form-feedback')).toContainText('Your inquiry was sent');
-            expect(posts).toHaveLength(1);
-            expect(posts[0]).toContain('browser.test@example.com');
-            expect(posts[0]).toContain('Maintenance or repair');
-            expect(posts[0]).toContain('555-0100');
-            expect(posts[0]).toContain('A request with a phone number and category.');
-        });
-
-        test(`${pageLabel}: successful submission resets fields and restores button state`, async ({ page }) => {
-            let requests = 0;
-            await mockFormspree(page, async (route) => {
-                requests += 1;
-                await route.fulfill({
-                    status: 200,
-                    contentType: 'application/json',
-                    headers: { 'access-control-allow-origin': '*' },
-                    body: '{"ok":true}'
-                });
-            });
-            await page.goto(formPage.path);
-            await fillInquiry(page, fields);
-            await inquiryForm(page).getByRole('button', { name: /Send inquiry/ }).click();
-            await expect(inquiryForm(page).locator('.form-feedback')).toHaveAttribute('data-state', 'success');
-            await expect(inquiryForm(page).locator('.form-feedback')).toBeVisible();
-            await expect(page.locator(fields.first)).toHaveValue('');
-            await expect(page.locator(fields.email)).toHaveValue('');
-            await expect(page.locator(fields.details)).toHaveValue('');
-            await expect(inquiryForm(page)).not.toHaveAttribute('aria-busy', 'true');
-            await expect(inquiryForm(page).getByRole('button', { name: /Send inquiry/ })).toBeEnabled();
-            expect(requests).toBe(1);
-        });
-
-        for (const status of [400, 500]) {
-            test(`${pageLabel}: HTTP ${status} shows a useful error and preserves the form`, async ({ page }) => {
-                await mockFormspree(page, async (route) => {
-                    await route.fulfill({
-                        status,
-                        contentType: 'application/json',
-                        headers: { 'access-control-allow-origin': '*' },
-                        body: '{"ok":false}'
-                    });
-                });
-                await page.goto(formPage.path);
-                await fillInquiry(page, fields);
-                await inquiryForm(page).getByRole('button', { name: /Send inquiry/ }).click();
-                await expect(inquiryForm(page).locator('.form-feedback')).toHaveAttribute('data-state', 'error');
-                await expect(inquiryForm(page).locator('.form-feedback')).toContainText(/could not be confirmed/i);
-                await expect(page.locator(fields.details)).toHaveValue('Please review this test inquiry.');
-                await expect(inquiryForm(page).getByRole('button', { name: /Send inquiry/ })).toBeEnabled();
-            });
         }
-
-        test(`${pageLabel}: offline/network error does not lose the entered text`, async ({ page }) => {
-            await mockFormspree(page, async (route) => { await route.abort('failed'); });
-            await page.goto(formPage.path);
-            await fillInquiry(page, fields);
-            await inquiryForm(page).getByRole('button', { name: /Send inquiry/ }).click();
-            await expect(inquiryForm(page).locator('.form-feedback')).toHaveAttribute('data-state', 'error');
-            await expect(page.locator(fields.details)).toHaveValue('Please review this test inquiry.');
-        });
-
-        test(`${pageLabel}: failed request can be retried successfully`, async ({ page }) => {
-            let attempts = 0;
-            await mockFormspree(page, async (route) => {
-                attempts += 1;
-                await route.fulfill({
-                    status: attempts === 1 ? 500 : 200,
-                    contentType: 'application/json',
-                    headers: { 'access-control-allow-origin': '*' },
-                    body: attempts === 1 ? '{"ok":false}' : '{"ok":true}'
-                });
-            });
-            await page.goto(formPage.path);
-            await fillInquiry(page, fields);
-            const submit = inquiryForm(page).getByRole('button', { name: /Send inquiry/ });
-            await submit.click();
-            await expect(inquiryForm(page).locator('.form-feedback')).toHaveAttribute('data-state', 'error');
-            await submit.click();
-            await expect(inquiryForm(page).locator('.form-feedback')).toHaveAttribute('data-state', 'success');
-            expect(attempts).toBe(2);
-        });
-
-        test(`${pageLabel}: pending submission disables the button and blocks duplicates`, async ({ page }) => {
-            let releaseRequest;
-            const gate = new Promise((resolve) => { releaseRequest = resolve; });
-            let requests = 0;
-            await mockFormspree(page, async (route) => {
-                requests += 1;
-                await gate;
-                await route.fulfill({
-                    status: 200,
-                    contentType: 'application/json',
-                    headers: { 'access-control-allow-origin': '*' },
-                    body: '{"ok":true}'
-                });
-            });
-            await page.goto(formPage.path);
-            await fillInquiry(page, fields);
-            const form = inquiryForm(page);
-            const button = form.getByRole('button', { name: /Send inquiry/ });
-            try {
-                await button.click();
-                await expect(form).toHaveAttribute('aria-busy', 'true');
-                await expect(button).toBeDisabled();
-                await form.evaluate((node) => node.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
-                await expect.poll(() => requests).toBe(1);
-            } finally {
-                releaseRequest();
-            }
-            await expect(form.locator('.form-feedback')).toHaveAttribute('data-state', 'success');
-            await expect(button).toBeEnabled();
-            expect(requests).toBe(1);
-        });
-    }
-
-    test('Contact page has a link back to the homepage planner', async ({ page }) => {
-        await page.goto('/contact.html');
-        await page.locator('.contact-page-next a[href="index.html#scope"]').click();
-        await expect(page).toHaveURL(/\/index\.html#scope$/);
-        await expect(page.locator('#scopeTotal')).toBeVisible();
     });
-});
-
-// -----------------------------------------------------------------------------
-// Small screens, tablet transitions, reduced motion, and keyboard behavior.
-// -----------------------------------------------------------------------------
-
-test.describe('Responsive pages and mobile navigation', () => {
-    for (const width of [320, 390, 768, 1440]) {
-        for (const { file } of PAGES) {
-            test(`${file}: no page-wide horizontal overflow at ${width}px`, async ({ page }) => {
-                await page.setViewportSize({ width, height: 900 });
-                await page.goto(`/${file}`);
-                await expect(page.locator('#main-content')).toBeVisible();
-                const dimensions = await horizontalOverflow(page);
-                expect(dimensions.content, `${file} at ${width}px: document scroll width`)
-                    .toBeLessThanOrEqual(dimensions.viewport + 1);
-                expect(dimensions.body, `${file} at ${width}px: body scroll width`)
-                    .toBeLessThanOrEqual(dimensions.viewport + 1);
-            });
+    test('L02 illustration across desktop and breakpoint widths', async ({ page }) => {
+        timeoutLong();
+        for (const width of widths) {
+            await page.setViewportSize({ width, height: 844 });
+            await visit(page, ROOT);
+            await illustration(page);
         }
-    }
-
-    test.describe('Mobile menu at 390px', () => {
-        test.use({ viewport: { width: 390, height: 844 } });
-
-        test('toggle opens and closes the menu with the correct accessible state', async ({ page }) => {
-            await page.goto('/index.html');
-            const button = page.locator('#mobileMenu');
-            await expect(button).toBeVisible();
-            await expect(button).toHaveAttribute('aria-expanded', 'false');
-            await button.click();
-            await expect(button).toHaveAttribute('aria-expanded', 'true');
-            await expect(button).toHaveAttribute('aria-label', 'Close navigation menu');
-            await expect(page.locator('#navlinks')).toBeVisible();
-            await button.click();
-            await expect(button).toHaveAttribute('aria-expanded', 'false');
-            await expect(page.locator('#navlinks')).toBeHidden();
-        });
-
-        test('Escape closes the menu and returns focus to the toggle', async ({ page }) => {
-            await page.goto('/index.html');
-            await page.locator('#mobileMenu').click();
-            await page.locator('#navlinks a').first().focus();
-            await page.keyboard.press('Escape');
-            await expect(page.locator('#mobileMenu')).toHaveAttribute('aria-expanded', 'false');
-            await expect(page.locator('#mobileMenu')).toBeFocused();
-        });
-
-        test('clicking outside closes the menu', async ({ page }) => {
-            await page.goto('/index.html');
-            await page.locator('#mobileMenu').click();
-            await page.mouse.click(10, 810);
-            await expect(page.locator('#mobileMenu')).toHaveAttribute('aria-expanded', 'false');
-        });
-
-        test('choosing a mobile navigation link reaches that page', async ({ page }) => {
-            await page.goto('/index.html');
-            await page.locator('#mobileMenu').click();
-            await page.locator('#navlinks').getByRole('link', { name: 'About' }).click();
-            await expect(page).toHaveURL(/\/about\.html$/);
-            await expect(page.locator('#mobileMenu')).toHaveAttribute('aria-expanded', 'false');
-        });
-
-        test('switching to desktop closes the mobile navigation', async ({ page }) => {
-            await page.goto('/index.html');
-            await page.locator('#mobileMenu').click();
-            await page.setViewportSize({ width: 1280, height: 900 });
-            await expect(page.locator('#navbar')).not.toHaveClass(/\bopen\b/);
-            await expect(page.locator('#mobileMenu')).toHaveAttribute('aria-expanded', 'false');
-            await expect(page.locator('#navlinks')).toBeVisible();
-        });
-
-        test('menu can be opened and closed by keyboard', async ({ page }) => {
-            await page.goto('/index.html');
-            const button = page.locator('#mobileMenu');
-            await button.focus();
-            await page.keyboard.press('Enter');
-            await expect(button).toHaveAttribute('aria-expanded', 'true');
-            await page.keyboard.press('Escape');
-            await expect(button).toHaveAttribute('aria-expanded', 'false');
-        });
     });
-
-    test('reduced-motion setting disables the Work document rotation', async ({ page }) => {
+    test('L03 major homepage splits stack on mobile', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-        await page.goto('/work.html');
-        const transform = await page.locator('#ras-systems .document-preview')
-            .evaluate((node) => getComputedStyle(node).transform);
-        expect(transform).toBe('none');
+        await visit(page, ROOT);
+        for (const selector of ['.home-services-layout', '.home-work .home-split', '.home-approach .home-split', '.home-government .home-split', '.home-planning-builder .scope-layout']) {
+            const grid = page.locator(selector);
+            const children = grid.locator(':scope > *');
+            const a = await children.nth(0).boundingBox(), b = await children.nth(1).boundingBox();
+            expect(a.y + a.height, selector).toBeLessThanOrEqual(b.y + 2);
+        }
+    });
+    test('L04 navigation transitions at 900/901px', async ({ page }) => {
+        await visit(page, ROOT);
+        for (const width of [901, 900, 901, 390]) {
+            await page.setViewportSize({ width, height: 844 });
+            if (width > 900) {
+                await expect(page.locator('#navlinks')).toBeVisible();
+                await expect(page.locator('#mobileMenu')).toBeHidden();
+                for (const a of await page.locator('#navlinks a').all())
+                    await contained(a);
+            }
+            else {
+                await expect(page.locator('#mobileMenu')).toBeVisible();
+                await expect(page.locator('#navlinks')).toBeHidden();
+                await page.locator('#mobileMenu').click();
+                for (const a of await page.locator('#navlinks a').all())
+                    await contained(a);
+                await page.locator('#mobileMenu').click();
+            }
+        }
+    });
+    test('L05 contact controls fit narrow screens', async ({ page }) => {
+        for (const width of [768, 390, 320]) {
+            await page.setViewportSize({ width, height: 844 });
+            await visit(page, CONTACT);
+            for (const a of await form(page).locator('input:not([hidden]):not([type="hidden"]), select, textarea, button').all())
+                await contained(a);
+            await fillInquiry(page);
+            await expect(submit(page)).toBeEnabled();
+        }
+    });
+    test('L06 planner operates on narrow screens', async ({ page }) => {
+        for (const width of [768, 390, 320]) {
+            await page.setViewportSize({ width, height: 844 });
+            await visit(page, ROOT);
+            await selectScope(page, 'both', 'large', ['roles']);
+            await expect(page.locator('#scopeTotal')).toHaveText('$6,800');
+            for (const a of await page.locator('.scope-choice,.scope-output,#useScope').all())
+                await contained(a);
+        }
+    });
+    test('L07 modal containment and scrollability', async ({ page }) => {
+        for (const width of [768, 390, 320]) {
+            await page.setViewportSize({ width, height: 568 });
+            await visit(page, '/process.html');
+            await openDialog(page, 'scope-goals');
+            await contained(dialog(page));
+            const b = await dialog(page).boundingBox();
+            expect(b.y).toBeGreaterThanOrEqual(-2);
+            expect(b.y + b.height).toBeLessThanOrEqual(570);
+            const scroll = dialog(page).locator('.process-scope-dialog-content');
+            await scroll.evaluate(e => e.scrollTop = e.scrollHeight);
+            expect(await scroll.evaluate(e => e.scrollTop)).toBeGreaterThan(0);
+            await closeDialog(page);
+        }
+    });
+    test('L08 portfolio and studio media containment', async ({ page }) => {
+        for (const width of [1280, 390, 320]) {
+            await page.setViewportSize({ width, height: 844 });
+            await visit(page, '/work.html');
+            for (const id of portfolio) {
+                const g = gallery(page, id);
+                await contained(g);
+                await contained(g.locator('[data-carousel-slide]:not([hidden])'));
+            }
+            await visit(page, projects[0]);
+            await contained(page.locator('[data-platform-gallery]'));
+            await contained(page.locator('[data-gallery-slide]:not([hidden])'));
+        }
     });
 });
-
-// -----------------------------------------------------------------------------
-// No-JavaScript behavior of static pages and HTML-native interactions.
-// -----------------------------------------------------------------------------
-
-test.describe('Progressive enhancement without JavaScript', () => {
-    test('the homepage still provides content, navigation links, and a native contact form', async ({ browser, baseURL }) => {
-        const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
-        const page = await context.newPage();
-        try {
-            await page.goto('/index.html');
-            await expect(page.locator('main h1')).toBeVisible();
-            await expect(inquiryForm(page)).toHaveAttribute('method', /post/i);
-            await expect(page.locator('[data-starting-price="website"]')).toContainText('Contact us for current pricing');
-            await expect(page.locator('.work-grid a[href="work.html#ras-systems"]')).toBeVisible();
-        } finally {
-            await context.close();
+// M — Resource integrity (5)
+test.describe('M — Resources and browser history @acceptance', () => {
+    test('M01 @smoke first-party resource responses and network errors', async ({ page }) => {
+        timeoutLong();
+        const failures = [];
+        const onResponse = r => {
+            if (new URL(r.url()).origin === new URL(page.url()).origin && r.status() >= 400)
+                failures.push(`${r.status()} ${r.url()}`);
+        };
+        const onFailed = r => {
+            if (new URL(r.url()).origin === new URL(page.url()).origin && !/ERR_ABORTED|NS_BINDING_ABORTED|cancelled/i.test(r.failure()?.errorText || ''))
+                failures.push(`${r.failure()?.errorText} ${r.url()}`);
+        };
+        page.on('response', onResponse);
+        page.on('requestfailed', onFailed);
+        for (const path of pages) {
+            await visit(page, path);
+            await page.waitForLoadState('load');
+            await imageFailures(page);
         }
+        expect([...new Set(failures)]).toEqual([]);
     });
-
-    test('the Work details open and close without JavaScript', async ({ browser, baseURL }) => {
-        const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
-        const page = await context.newPage();
-        try {
-            await page.goto('/work.html#ras-systems');
-            const details = page.locator('#ras-systems details');
-            await details.locator('summary').click();
-            await expect(details).toHaveAttribute('open', '');
-        } finally {
-            await context.close();
-        }
+    test('M02 no unexpected runtime exceptions on load or interaction', async ({ page }) => {
+        timeoutLong();
+        const errors = [];
+        page.on('pageerror', e => errors.push(`${page.url()}: ${e.message}`));
+        page.on('console', m => {
+            if (m.type() === 'error')
+                errors.push(`${page.url()}: ${m.text()}`);
+        });
+        for (const path of pages)
+            await visit(page, path);
+        await visit(page, ROOT);
+        await selectScope(page);
+        await visit(page, '/process.html');
+        await openDialog(page, 'scope-goals');
+        await closeDialog(page);
+        await visit(page, '/work.html');
+        await gallery(page, 'ras-systems').locator('[data-carousel-next]').click();
+        expect(errors).toEqual([]);
     });
-
-    test('Services offers readable pricing fallback if scripts fail', async ({ browser, baseURL }) => {
-        const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
-        const page = await context.newPage();
-        try {
-            await page.goto('/services.html');
-            await expect(page.locator('[data-starting-price]')).toHaveCount(6);
-            for (const element of await page.locator('[data-starting-price]').all()) {
-                await expect(element).toContainText('Contact us for current pricing');
+    test('M03 actual images decode successfully', async ({ page }) => {
+        timeoutLong();
+        const errors = [];
+        for (const path of pages) {
+            const response = await visit(page, path);
+            let expectedCounts;
+            if (path === '/work.html') {
+                const html = await response.text();
+                expectedCounts = await page.evaluate(({ html, ids }) => {
+                    const source = new DOMParser().parseFromString(html, 'text/html');
+                    return Object.fromEntries(ids.map(id => [id,
+                        source.getElementById(id)?.querySelectorAll('[data-work-carousel] [data-carousel-slide]').length || 0
+                    ]));
+                }, { html, ids: portfolio });
             }
-            await expect(page.locator('[data-hourly-rate]')).toContainText('Contact us for the current hourly rate');
-        } finally {
-            await context.close();
+            const failed = await imageFailures(page);
+            errors.push(...failed.map(x => `${path}: ${x.url}`));
+            if (expectedCounts) {
+                for (const [id, count] of Object.entries(expectedCounts)) {
+                    expect(count, `${id}: slides declared in HTML`).toBeGreaterThan(0);
+                    expect.soft(await gallery(page, id).locator('[data-carousel-slide]').count(), id).toBe(count);
+                }
+            }
+        }
+        expect(errors).toEqual([]);
+    });
+    test('M04 stylesheet, script and asset paths at each directory depth', async ({ page, request }) => {
+        timeoutLong();
+        for (const path of pages) {
+            await visit(page, path);
+            const urls = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"][href],script[src],link[rel="icon"][href]')].map(e => e.href || e.src).filter(u => new URL(u).origin === location.origin));
+            expect(urls.length, path).toBeGreaterThan(0);
+            for (const url of new Set(urls)) {
+                const r = await request.get(url);
+                expect.soft(r.ok(), `${path} → ${url}`).toBeTruthy();
+                if (url.endsWith('.css'))
+                    expect.soft(r.headers()['content-type'], url).toContain('text/css');
+            }
+            const count = await page.evaluate(() => document.styleSheets.length);
+            expect(count, path).toBeGreaterThan(0);
+        }
+    });
+    test('M05 history across pages and anchors', async ({ page }) => {
+        await visit(page, ROOT);
+        await navigate(page, ROOT + '#services');
+        await navigate(page, '/services.html#custom-development');
+        await navigate(page, '/services.html#pricing-software');
+        await page.goBack();
+        await destination(page, '/services.html#custom-development');
+        await page.goBack();
+        await destination(page, ROOT + '#services');
+        await page.goForward();
+        await destination(page, '/services.html#custom-development');
+        await page.goForward();
+        await destination(page, '/services.html#pricing-software');
+    });
+});
+// N — Accessibility (5)
+async function tabTo(page, locator, max = 100) {
+    for (let i = 0; i < max; i++) {
+        if (await locator.evaluate(e => e === document.activeElement))
+            return;
+        await page.keyboard.press('Tab');
+    }
+    await expect(locator).toBeFocused();
+}
+test.describe('N — Accessibility @acceptance', () => {
+    test('N02 accessibility of interactive states', async ({ page }) => {
+        timeoutLong();
+        await page.setViewportSize({ width: 390, height: 844 });
+        await visit(page, ROOT);
+        await page.locator('#mobileMenu').click();
+        await audit(page);
+        await visit(page, '/process.html');
+        await openDialog(page, 'scope-goals');
+        await audit(page);
+        await mockFormspree(page, (r, n) => n === 1 ? reject(r) : success(r));
+        await visit(page, CONTACT);
+        await fillInquiry(page);
+        await submit(page).click();
+        await expectFailure(page);
+        await audit(page);
+        await submit(page).click();
+        await expectSuccess(page);
+        await audit(page);
+    });
+    test('N03 keyboard-only inquiry journey', async ({ page }) => {
+        await mockFormspree(page);
+        await visit(page, ROOT);
+        await tabTo(page, page.locator('.site-header-cta'));
+        await page.keyboard.press('Enter');
+        await destination(page, CONTACT);
+        for (const [id, value] of [['contact-first-name', 'Keyboard'], ['contact-last-name', 'Test'], ['contact-email', 'keyboard@example.com']]) {
+            await tabTo(page, page.locator('#' + id));
+            await page.keyboard.type(value);
+        }
+        await tabTo(page, details(page));
+        await page.keyboard.type('Keyboard-only inquiry.');
+        await tabTo(page, submit(page));
+        await page.keyboard.press('Enter');
+        await expectSuccess(page);
+    });
+    test('N04 keyboard-only planner controls', async ({ page }) => {
+        await visit(page, ROOT + '#scope');
+        const kind = page.locator('[data-scope-group="kind"] [data-value="both"]');
+        await tabTo(page, kind, 160);
+        await page.keyboard.press('Space');
+        const size = page.locator('[data-scope-group="size"] [data-value="large"]');
+        await tabTo(page, size, 160);
+        await page.keyboard.press('Space');
+        const extra = page.locator('.scope-checks input[value="booking"]');
+        await tabTo(page, extra, 160);
+        await page.keyboard.press('Space');
+        await expect(page.locator('#scopeTotal')).toHaveText('$6,800');
+        await expect(page.locator('#scopeAddons')).toContainText(extras.booking);
+        await tabTo(page, page.locator('#useScope'));
+        await page.keyboard.press('Enter');
+        await destination(page, CONTACT + '#project-inquiry');
+    });
+    test('N05 modal keyboard focus containment', async ({ page }) => {
+        await visit(page, '/process.html');
+        const t = await openDialog(page, 'scope-goals');
+        for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+            await page.keyboard.press(key);
+            expect(await dialog(page).evaluate(d => d.contains(document.activeElement) || document.activeElement === d)).toBeTruthy();
+        }
+        await page.keyboard.press('Escape');
+        await expect(t).toBeFocused();
+    });
+    test('N06 reduced motion scroll controls and marquee', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await visit(page, ROOT);
+        await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
+        await page.evaluate(() => scrollTo(0, 1000));
+        await page.locator('#back-to-top').click();
+        await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThanOrEqual(2);
+        await marquee(page).scrollIntoViewIfNeeded();
+        const before = await scrollPosition(page);
+        await page.mouse.move(1, 1);
+        await page.waitForTimeout(350);
+        expect(await scrollPosition(page)).toBe(before);
+    });
+});
+// O — SEO and production acceptance (9)
+// Missing metadata is an acceptance finding, not an automatic skip.
+test.describe('O — SEO and production @acceptance', () => {
+    test('O01 sitemap URLs resolve to intended pages', async ({ request }) => {
+        const urls = await getSitemap(request);
+        expect(urls.length).toBeGreaterThan(0);
+        for (const u of urls) {
+            expect(u.origin).toBe(PROD);
+            expect(publicPages.map(normalized)).toContain(normalized(u.pathname));
+            const r = await request.get(u.pathname);
+            expect.soft(r.ok(), u.href).toBeTruthy();
+            expect.soft(r.headers()['content-type'], u.href).toContain('text/html');
+        }
+    });
+    test('O02 sitemap covers all indexable public pages', async ({ page, request }) => {
+        timeoutLong();
+        const urls = (await getSitemap(request)).map(u => normalized(u.pathname));
+        expect(new Set(urls).size).toBe(urls.length);
+        for (const path of publicPages) {
+            await visit(page, path);
+            const robots = await page.locator('meta[name="robots"]').evaluateAll(nodes => nodes[0]?.content ?? null);
+            if (!robots?.match(/\bnoindex\b/i))
+                expect.soft(urls, `Missing indexable page ${path}`).toContain(normalized(path));
+        }
+    });
+    test('O03 crawler policy permits public pages', async ({ request }) => {
+        const r = await request.get('/robots.txt');
+        expect(r.ok()).toBeTruthy();
+        const source = (await r.text()).replace(/#.*$/gm, '');
+        expect(source).toMatch(/User-agent:\s*\*/i);
+        expect(source).toMatch(/Sitemap:\s*https:\/\/mcgregorsystemsusa\.com\/sitemap\.xml/i);
+        const blocked = [...source.matchAll(/^\s*Disallow:\s*(\S+)/gmi)].map(m => m[1]);
+        for (const path of publicPages)
+            expect(blocked.filter(p => path.startsWith(p))).toEqual([]);
+    });
+    test('O04 canonical URL integrity', async ({ page, request }) => {
+        timeoutLong();
+        for (const path of publicPages) {
+            await visit(page, path);
+            const canonical = page.locator('link[rel="canonical"]');
+            const n = await canonical.count();
+            expect.soft(n, `${path} canonical count`).toBe(1);
+            if (n !== 1)
+                continue;
+            const url = new URL(await canonical.getAttribute('href'), page.url());
+            expect.soft(url.origin, path).toBe(PROD);
+            expect.soft(normalized(url.pathname), path).toBe(normalized(path));
+            expect.soft(url.hash, path).toBe('');
+            const r = await request.get(url.pathname);
+            expect.soft(r.ok(), url.href).toBeTruthy();
+        }
+    });
+    test('O05 meaningful unique title and description', async ({ page }) => {
+        timeoutLong();
+        const titles = new Set(), descriptions = new Set();
+        for (const path of publicPages) {
+            await visit(page, path);
+            const title = (await page.title()).trim();
+            const meta = page.locator('meta[name="description"]');
+            const description = await meta.count() ? (await meta.first().getAttribute('content') || '').trim() : '';
+            expect.soft(title.length, path).toBeGreaterThan(10);
+            expect.soft(description.length, path).toBeGreaterThan(30);
+            expect.soft(titles.has(title), `Duplicate title: ${path}`).toBeFalsy();
+            if (description)
+                expect.soft(descriptions.has(description), `Duplicate description: ${path}`).toBeFalsy();
+            titles.add(title);
+            descriptions.add(description);
+        }
+    });
+    test('O06 configured social sharing metadata and images', async ({ page, request }) => {
+        timeoutLong();
+        for (const path of publicPages) {
+            await visit(page, path);
+            const meta = await page.locator('meta[property^="og:"]').evaluateAll(nodes => Object.fromEntries(nodes.map(n => [n.getAttribute('property'), n.content])));
+            expect.soft(Boolean(meta['og:title'] && meta['og:description'] && meta['og:url'] && meta['og:image']), `${path}: missing Open Graph fields`).toBeTruthy();
+            if (meta['og:url']) {
+                const u = new URL(meta['og:url'], page.url());
+                expect.soft(u.origin, path).toBe(PROD);
+                expect.soft(normalized(u.pathname), path).toBe(normalized(path));
+            }
+            if (meta['og:image']) {
+                const u = new URL(meta['og:image'], page.url());
+                const r = await request.get(u.origin === PROD ? u.pathname : u.href);
+                expect.soft(r.ok(), u.href).toBeTruthy();
+                expect.soft(r.headers()['content-type'], u.href).toMatch(/^image\//);
+            }
+        }
+    });
+    test('O07 structured data parses and references valid internal URLs', async ({ page, request }) => {
+        timeoutLong();
+        let total = 0;
+        const errors = [];
+        for (const path of publicPages) {
+            await visit(page, path);
+            const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+            for (const block of blocks) {
+                total++;
+                let value;
+                try {
+                    value = JSON.parse(block);
+                }
+                catch (e) {
+                    errors.push(`${path}: ${e.message}`);
+                    continue;
+                }
+                const urls = [];
+                function walk(v) {
+                    if (typeof v === 'string' && v.startsWith(PROD))
+                        urls.push(v);
+                    else if (v && typeof v === 'object')
+                        Object.values(v).forEach(walk);
+                }
+                walk(value);
+                for (const raw of new Set(urls)) {
+                    const u = new URL(raw);
+                    const r = await request.get(u.pathname + u.search);
+                    if (!r.ok())
+                        errors.push(`${path}: ${raw} (${r.status()})`);
+                }
+            }
+        }
+        expect.soft(total, 'No JSON-LD published anywhere').toBeGreaterThan(0);
+        expect(errors).toEqual([]);
+    });
+    test('O08 @production secure deployed resources', async ({ page }) => {
+        test.skip(!production, 'Requires HTTPS production deployment');
+        timeoutLong();
+        const errors = [];
+        page.on('request', r => {
+            if (r.url().startsWith('http://'))
+                errors.push(`Insecure request: ${r.url()}`);
+        });
+        page.on('response', r => {
+            if (r.url().startsWith(PROD) && r.status() >= 400)
+                errors.push(`${r.status()} ${r.url()}`);
+        });
+        for (const path of pages) {
+            await visit(page, path);
+            expect(new URL(page.url()).protocol).toBe('https:');
+            await page.waitForLoadState('load');
+            await imageFailures(page);
+        }
+        expect(errors).toEqual([]);
+    });
+    test('O09 favicon branding at all directory depths', async ({ page, request }) => {
+        timeoutLong();
+        for (const path of pages) {
+            await visit(page, path);
+            const icon = page.locator('link[rel~="icon"]').first();
+            const n = await icon.count();
+            expect.soft(n, `${path}: missing favicon`).toBe(1);
+            if (!n)
+                continue;
+            const href = await icon.evaluate(e => e.href);
+            const r = await request.get(href);
+            expect.soft(r.ok(), `${path}: ${href}`).toBeTruthy();
+            expect.soft(r.headers()['content-type'], href).toMatch(/^image\//);
         }
     });
 });

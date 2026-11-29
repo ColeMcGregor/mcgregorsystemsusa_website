@@ -1,6 +1,9 @@
 # McGregor Systems LLC — crawler access
-# Public site content is available to compliant crawlers.
+# Public website and Wise Raven Studios content
+# are available to compliant crawlers.
+
 User-agent: *
 Allow: /
 
+# Canonical public website URLs
 Sitemap: https://mcgregorsystemsusa.com/sitemap.xml

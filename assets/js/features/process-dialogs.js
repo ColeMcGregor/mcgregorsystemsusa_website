@@ -1,7 +1,6 @@
-
 /* Shared Process page dialogs.
    Explanation content is maintained in assets/js/data/process-dialogs.json.
-   Native dialogs provide modal focus handling and Escape-key support. */
+   Native dialogs provide modal behavior and Escape-key support. */
 
 const dialog = document.getElementById("process-info-dialog");
 const dialogTitle = document.getElementById("process-dialog-heading");
@@ -214,6 +213,8 @@ function showError(trigger) {
 
 if (dialog instanceof HTMLDialogElement) {
     const closeButton = dialog.querySelector(".process-scope-close");
+    const doneButton = dialog.querySelector(".process-scope-done");
+
     const scrollContainer = dialog.querySelector(
         ".process-scope-dialog-content"
     );
@@ -222,6 +223,20 @@ if (dialog instanceof HTMLDialogElement) {
         button.addEventListener("click", () => {
             dialog.close();
         });
+    });
+
+    dialog.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab" || !dialog.open) {
+            return;
+        }
+
+        if (event.shiftKey && document.activeElement === closeButton) {
+            event.preventDefault();
+            doneButton?.focus({ preventScroll: true });
+        } else if (!event.shiftKey && document.activeElement === doneButton) {
+            event.preventDefault();
+            closeButton?.focus({ preventScroll: true });
+        }
     });
 
     dialog.addEventListener("click", (event) => {
@@ -262,10 +277,11 @@ if (dialog instanceof HTMLDialogElement) {
                 renderDialog(match.group, match.entry);
 
                 activeTrigger = trigger;
-                scrollContainer.scrollTop = 0;
 
                 dialog.showModal();
-                closeButton?.focus();
+                closeButton?.focus({ preventScroll: true });
+
+                scrollContainer.scrollTop = 0;
             } catch (error) {
                 console.error(error);
                 showError(trigger);

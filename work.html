@@ -1,85 +1,97 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="McGregor Systems LLC">
+
     <meta
         name="description"
         content="Selected commercial software engineering experience, independent applications, academic development, and original software products from McGregor Systems LLC."
     >
+
     <meta name="theme-color" content="#142731">
 
     <title>Selected Work | McGregor Systems LLC</title>
 
+    <link rel="canonical" href="https://mcgregorsystemsusa.com/work.html">
     <link rel="icon" type="image/png" href="assets/images/branding/favicon.png">
+
+    <!-- Social sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="McGregor Systems LLC">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Selected Work | McGregor Systems LLC">
+    <meta property="og:description" content="Selected commercial software engineering experience, independent applications, academic development, and original software products from McGregor Systems LLC.">
+    <meta property="og:url" content="https://mcgregorsystemsusa.com/work.html">
+    <meta property="og:image" content="https://mcgregorsystemsusa.com/assets/images/branding/LogoMcGregorSystems.png">
+    <meta property="og:image:alt" content="McGregor Systems LLC logo">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Selected Work | McGregor Systems LLC">
+    <meta name="twitter:description" content="Selected commercial software engineering experience, independent applications, academic development, and original software products from McGregor Systems LLC.">
+    <meta name="twitter:image" content="https://mcgregorsystemsusa.com/assets/images/branding/LogoMcGregorSystems.png">
+    <meta name="twitter:image:alt" content="McGregor Systems LLC logo">
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "@id": "https://mcgregorsystemsusa.com/work.html#webpage",
+            "url": "https://mcgregorsystemsusa.com/work.html",
+            "name": "Selected Work | McGregor Systems LLC",
+            "description": "Selected commercial software engineering experience, independent applications, academic development, and original software products from McGregor Systems LLC.",
+            "inLanguage": "en-US",
+            "isPartOf": {
+                "@id": "https://mcgregorsystemsusa.com/#website"
+            },
+            "publisher": {
+                "@id": "https://mcgregorsystemsusa.com/#organization"
+            },
+            "mainEntity": {
+                "@type": "ItemList",
+                "name": "Selected Engineering Work",
+                "numberOfItems": 4,
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "RAS Systems",
+                        "description": "Commercial contract software engineering experience involving reporting workflows, integration, permissions, and maintenance.",
+                        "url": "https://mcgregorsystemsusa.com/work.html#ras-systems"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "EldVatten",
+                        "description": "Independent development of a Django-based community operations application.",
+                        "url": "https://mcgregorsystemsusa.com/work.html#eldvatten"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": "Healthcare scheduling",
+                        "description": "An academic team project exploring service-oriented scheduling software and system integration.",
+                        "url": "https://mcgregorsystemsusa.com/work.html#healthcare-scheduler"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 4,
+                        "name": "Arith-Matic",
+                        "description": "An original educational Android application under development through Wise Raven Studios.",
+                        "url": "https://mcgregorsystemsusa.com/work.html#arith-matic",
+                        "item": {
+                            "@id": "https://mcgregorsystemsusa.com/studio/projects/arithmatic.html#application"
+                        }
+                    }
+                ]
+            }
+        }
+    </script>
+
     <link rel="stylesheet" href="assets/css/site.css">
     <link rel="stylesheet" href="assets/css/pages/work.css">
-
-    <style>
-        /* RAS uses ordinary software screenshots, not a device frame. */
-
-        .work-carousel--ras {
-            margin: 24px 0 18px;
-        }
-
-        .work-carousel--ras .work-carousel-stage {
-            grid-template-columns: 36px minmax(0, 1fr) 36px;
-            gap: 9px;
-        }
-
-        .work-ras-image-frame {
-            display: grid;
-            place-items: center;
-            width: 100%;
-            min-width: 0;
-            aspect-ratio: 16 / 10;
-            overflow: hidden;
-            border: 1px solid rgba(20, 39, 49, .13);
-            border-radius: 4px;
-            background: #f7faf8;
-            box-shadow: 0 12px 28px rgba(20, 39, 49, .11);
-        }
-
-        .work-ras-image-frame img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            object-position: center;
-        }
-
-        .work-carousel--ras .work-carousel-caption {
-            color: #315e53;
-        }
-
-        .work-ras-disclosure {
-            margin: 15px 0 0;
-            padding: 11px 13px;
-            border-left: 2px solid #82ad9b;
-            background: rgba(255, 255, 255, .45);
-            color: #526c63;
-            font-size: 11px;
-            line-height: 1.7;
-        }
-
-        .work-ras-disclosure strong {
-            color: #315e53;
-        }
-
-        @media (max-width: 430px) {
-            .work-carousel--ras .work-carousel-stage {
-                grid-template-columns: 29px minmax(0, 1fr) 29px;
-                gap: 5px;
-            }
-
-            .work-carousel--ras .work-carousel-arrow {
-                width: 29px;
-                height: 40px;
-            }
-        }
-    </style>
 </head>
 
 <body>
@@ -610,7 +622,7 @@
                                 class="work-project-image"
                                 src="assets/images/projects/healthcare_project_case_study.png"
                                 alt="Healthcare scheduling academic project case-study image"
-                                loading="lazy"
+                                loading="eager"
                                 decoding="async"
                             >
                         </div>

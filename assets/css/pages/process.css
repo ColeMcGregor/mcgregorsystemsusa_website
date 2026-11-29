@@ -597,6 +597,11 @@
     scrollbar-gutter: stable;
 }
 
+.process-scope-dialog-content:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+}
+
 .process-scope-dialog-content section + section {
     margin-top: 28px;
 }

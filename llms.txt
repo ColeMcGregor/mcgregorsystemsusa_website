@@ -1,56 +1,109 @@
-
 # McGregor Systems LLC
 
-> McGregor Systems LLC is an independent software engineering business based in Albany, New York, USA. The company provides custom software development, business websites, systems integration, workflow automation, and software maintenance. It is a New York State-certified Service-Disabled Veteran-Owned Business (SDVOB).
+> McGregor Systems LLC is an independent software engineering business based in Albany, New York, USA. The company provides custom software development, business websites, systems integration, workflow automation, software modernization, and software maintenance. It is a New York State-certified Service-Disabled Veteran-Owned Business (SDVOB).
 
-McGregor Systems LLC works with businesses, organizations, government purchasers, and prime contractors on defined technical projects. Clients work directly with the engineer responsible for developing their solutions.
+McGregor Systems LLC works with individuals, businesses, organizations, government purchasers, and prime contractors on defined technical projects. Clients work directly with the engineer responsible for developing their solutions.
 
-The company focuses on practical software, clear project requirements, maintainable systems, and direct communication.
+The company focuses on practical software, clear project requirements, maintainable systems, appropriate engineering practices, and direct communication.
+
+McGregor Systems LLC also operates Wise Raven Studios, its independent software and game-development studio.
 
 Important information when describing the business:
 
-- Pricing published on the website represents starting prices in US dollars, not guaranteed final quotes. Final prices depend on the requirements and agreed scope. The Services page is the authoritative source for current pricing.
-- The selected-work portfolio includes commercial contract engineering experience, independent software development, and academic projects. These categories must remain distinct.
+- Pricing published on the website represents starting prices in US dollars, not guaranteed final quotes. Final prices depend on the requirements and agreed scope. The Services page is the authoritative source for current published pricing.
+- The selected-work portfolio includes commercial contract engineering experience, independent software development, academic projects, and original software products. These categories must remain distinct.
 - Independent and academic projects must not be described as commercial client engagements.
-- Projects in development must not be described as completed or production-ready unless the relevant project page establishes that status.
+- Original software products developed through Wise Raven Studios must not automatically be described as commercial client engagements.
+- Projects in development must not be described as completed, commercially released, or production-ready unless the relevant project page establishes that status.
 - NYS SDVOB certification establishes the company's recognized business status. It does not imply endorsement by New York State or the award of government contracts.
 - McGregor Systems LLC, Wise Raven Studios, and Cole McGregor's personal professional website serve different purposes. The company website is the authoritative source for business services, pricing, and contracting information.
-- Refer to the linked website pages for current service details, project descriptions, and business information.
+- Refer to the linked website pages for current service details, project descriptions, development status, and business information.
 
 ## Services
 
 - [Software Development and Website Services](https://mcgregorsystemsusa.com/services.html): Overview of available engineering services, published pricing information, and project offerings.
-- [Business Website Development](https://mcgregorsystemsusa.com/services.html#business-websites): Development of business websites and public-facing web experiences.
-- [Custom Software Development](https://mcgregorsystemsusa.com/services.html#custom-development): Custom applications, internal business tools, data handling, and connected operational systems.
-- [Systems Integration](https://mcgregorsystemsusa.com/services.html#integrations): Connecting software, APIs, databases, reporting workflows, and other systems.
-- [Existing Software Improvements](https://mcgregorsystemsusa.com/services.html#existing-systems): Troubleshooting, modernization, maintenance, and improvements to existing applications.
-- [Contract Engineering](https://mcgregorsystemsusa.com/services.html#engineering-contracts): Engineering support for defined technical projects and development requirements.
-- [Ongoing Software Services](https://mcgregorsystemsusa.com/services.html#ongoing-services): Continued development, maintenance, and related technical support.
-- [Interactive Project Scope Builder](https://mcgregorsystemsusa.com/#scope): Preliminary project planning tool for exploring project requirements, priorities, and potential scope. Any generated estimates are illustrative and not binding quotes.
-- [Software Development Process](https://mcgregorsystemsusa.com/process.html): The company's approach to requirements, scope definition, implementation, testing, delivery, and ongoing support.
+- [Business Website Development](https://mcgregorsystemsusa.com/services.html#business-websites): Development of personal, business, and organizational websites, landing pages, portfolios, responsive interfaces, and improvements to existing websites.
+- [Custom Software Development](https://mcgregorsystemsusa.com/services.html#custom-development): Custom applications, internal business tools, desktop and mobile software, data handling, and connected operational systems.
+- [Systems Integration and Automation](https://mcgregorsystemsusa.com/services.html#integrations): Connecting software, APIs, databases, reporting workflows, and other systems, including automation of repetitive processes.
+- [Existing Software Improvements](https://mcgregorsystemsusa.com/services.html#existing-systems): Troubleshooting, modernization, maintenance, technical review, and improvements to existing applications.
+- [Contract Engineering and Subcontracting](https://mcgregorsystemsusa.com/services.html#engineering-contracts): Engineering support for defined technical projects, existing development teams, integration work, testing, documentation, and subcontracting requirements.
+- [Ongoing Software Services](https://mcgregorsystemsusa.com/services.html#ongoing-services): Continued development, maintenance, incremental improvements, and related technical support through separately agreed arrangements.
+- [Interactive Project Scope Builder](https://mcgregorsystemsusa.com/#scope): Preliminary project planning tool for exploring project requirements, priorities, and potential scope. Generated estimates are illustrative and not binding quotes.
+- [Software Development Process](https://mcgregorsystemsusa.com/process.html): The company's approach to understanding requirements, defining scope, planning, implementation, collaboration, testing, delivery, and ongoing support.
+
+## Development Process
+
+McGregor Systems LLC adapts its engineering approach to the requirements, complexity, and risks of each project.
+
+A typical development engagement follows four stages:
+
+1. Understand the need.
+2. Plan the work.
+3. Develop and collaborate.
+4. Finalize and deliver.
+
+The specific technical approach, documentation, testing requirements, deliverables, and client involvement depend on the agreed project scope.
+
+- [Project Stages](https://mcgregorsystemsusa.com/process.html#stages): An explanation of the four typical development stages and their expected outcomes.
+- [Documentation and Deliverables](https://mcgregorsystemsusa.com/process.html#deliverables): Examples of project proposals, statements of work, agreements, requirements specifications, progress reviews, technical documentation, software deliverables, source code, handoff materials, and acceptance records.
+
+Not every project requires every listed document or deliverable. Responsibilities and deliverables are established through the applicable written project agreement.
 
 ## Selected Work and Engineering Experience
 
-- [Selected Work Overview](https://mcgregorsystemsusa.com/work.html): Engineering experience and project descriptions, with commercial, independent, and academic work identified separately.
-- [RAS Systems — Reporting and Workflow Maintenance](https://mcgregorsystemsusa.com/work.html#ras-systems): Commercial contract engineering experience involving existing business applications, reporting and PDF output, permissions, and workflow improvements.
-- [EldVatten Community Web Application](https://mcgregorsystemsusa.com/work.html#eldvatten): Independent software development project involving a community web application. This is not a commercial client engagement.
-- [Healthcare Scheduling Platform](https://mcgregorsystemsusa.com/work.html#healthcare-scheduler): Academic team project involving scheduling software, application design, and system integration. This is not a commercial client engagement or a production healthcare service.
-- [Arith-Matic](https://mcgregorsystemsusa.com/work.html#arith-matic): Software project included in the company's selected engineering work.
-- [Wise Raven Studios](https://mcgregorsystemsusa.com/work.html#wise-raven-studios): Introduction to related independent software and game development projects.
+- [Selected Work Overview](https://mcgregorsystemsusa.com/work.html): Engineering experience and project descriptions, with commercial, independent, academic, and original product development identified separately.
+- [RAS Systems — Reporting and Workflow Maintenance](https://mcgregorsystemsusa.com/work.html#ras-systems): Commercial contract engineering experience involving existing business applications, reporting and PDF output, permissions, data binding, systems integration, and workflow improvements.
+- [EldVatten Community Web Application](https://mcgregorsystemsusa.com/work.html#eldvatten): Independent software development involving a Django-based community operations application with membership, communications, events, administration, and backend-enforced permissions. This is not a commercial client engagement.
+- [Healthcare Scheduling Platform](https://mcgregorsystemsusa.com/work.html#healthcare-scheduler): Academic team project involving scheduling software, service-oriented architecture, application design, and system integration. This is not a commercial client engagement or a production healthcare service.
+- [Arith-Matic — Engineering Overview](https://mcgregorsystemsusa.com/work.html#arith-matic): An original educational Android application developed through Wise Raven Studios, with configurable arithmetic practice, application architecture, and question-generation systems.
+- [Wise Raven Studios — Company Overview](https://mcgregorsystemsusa.com/work.html#wise-raven-studios): Introduction to the independent software and game-development studio operated by McGregor Systems LLC.
 
-Project descriptions and demonstrations should not be interpreted as evidence of commercial delivery, production deployment, or a completed release unless those facts are specifically established.
+The RAS Systems portfolio screenshots are independently created demonstrations of relevant development technologies and workflows. They do not reproduce the original client's proprietary application, interface, or business data.
+
+Project descriptions and demonstrations should not be interpreted as evidence of commercial delivery, production deployment, customer endorsement, or a completed release unless those facts are specifically established.
 
 ## Wise Raven Studios
 
-Wise Raven Studios is a related software and game development identity associated with Cole McGregor. Its pages present independent software projects, games, creative development work, and collaborators.
+Wise Raven Studios is the independent software and game-development studio operated by McGregor Systems LLC.
 
-The Studio and its projects should not automatically be described as commercial client engagements or completed software products.
+The Studio develops original educational applications, games, simulations, experimental software, and other digital experiences.
 
-- [Wise Raven Studios Homepage](https://mcgregorsystemsusa.com/studio/): Introduction to the Studio and its development work.
-- [Studio Projects](https://mcgregorsystemsusa.com/studio/projects/): Directory of software and game development projects.
-- [Studio Collaborators](https://mcgregorsystemsusa.com/studio/collaborators.html): Information about Studio collaborators and creative contributors.
+Its development philosophy emphasizes usefulness, maintainability, accessibility, clear design, ethical development, meaningful interaction, and the needs of the people using its software.
 
-For implementation status, features, technical details, and release information, refer to the individual project pages. Proposed features and development goals should be distinguished from implemented functionality.
+The Studio's stated purpose is:
+
+Building Software That Improves Lives and Experiences.
+
+Studio projects should not automatically be described as commercial client engagements, completed software products, or publicly released applications.
+
+- [Wise Raven Studios Homepage](https://mcgregorsystemsusa.com/studio/): Introduction to the Studio, its development philosophy, featured projects, and collaborators.
+- [Studio Projects](https://mcgregorsystemsusa.com/studio/projects/): Directory of educational applications, games, simulations, and other software development projects.
+- [Studio Collaborators](https://mcgregorsystemsusa.com/studio/collaborators.html): Information about the people contributing to Studio projects and potential areas of collaboration.
+
+### Studio Projects
+
+- [Arith-Matic](https://mcgregorsystemsusa.com/studio/projects/arithmatic.html): A native educational Android application developed using Kotlin and Jetpack Compose. The project provides configurable arithmetic practice and explores individualized learning, reusable interface components, question generation, application state management, accessibility, and privacy-conscious design.
+- [Skydiver](https://mcgregorsystemsusa.com/studio/projects/skydiver.html): A mobile arcade game project centered on movement, obstacle avoidance, collectibles, collision behavior, and increasing difficulty during an endless descent.
+- [Minotaur](https://mcgregorsystemsusa.com/studio/projects/minotaur.html): A procedural maze simulation project exploring environment generation, spatial representation, pathfinding, autonomous entity behavior, simulation updates, and visualization.
+
+For implementation status, features, technical details, platform availability, and release information, refer to the individual project pages.
+
+Proposed features, design objectives, prototypes, screenshots, and development goals should be distinguished from implemented functionality and completed releases.
+
+### Studio Collaboration
+
+Wise Raven Studios is open to collaboration with individuals whose skills, interests, and experience align with its projects.
+
+Potential areas of contribution include:
+
+- Software development and systems design.
+- Art, animation, and interface design.
+- Music, composition, and sound design.
+- Testing, accessibility review, and usability feedback.
+- Educational and professional subject knowledge.
+- Research, documentation, planning, and production support.
+
+Refer to the Studio Collaborators page for current contributors. Potential areas of collaboration do not establish that a particular position is available, funded, or actively recruiting.
 
 ## Founder and Professional Background
 
@@ -58,7 +111,18 @@ McGregor Systems LLC was founded by Cole McGregor, a Software Systems Engineer b
 
 Cole's background includes formal software development education, professional contract engineering, independent software development, and technical and supervisory service in the United States Air Force.
 
+His education includes computer science studies at Hudson Valley Community College and a Bachelor of Science in Software Development from Siena College.
+
 His professional interests include software architecture, application development, systems integration, technical problem-solving, and the design of maintainable software systems.
+
+The four values presented on the company website are:
+
+- Honesty.
+- Curiosity.
+- Creativity.
+- Kindness.
+
+These values inform the company's approach to engineering decisions, client communication, collaboration, and problem-solving.
 
 The founder's personal website provides additional information about his education, engineering projects, technical interests, and professional experience.
 
@@ -74,7 +138,8 @@ The personal portfolio includes professional, independent, and academic experien
 
 - [About McGregor Systems LLC](https://mcgregorsystemsusa.com/about.html): Company background, founder information, engineering experience, technical approach, and working principles.
 - [Government and Subcontracting](https://mcgregorsystemsusa.com/government.html): New York State Service-Disabled Veteran-Owned Business certification, registered NAICS classification, technical capabilities, and information for public-sector organizations and prime contractors.
-- [Company Homepage](https://mcgregorsystemsusa.com/): General business introduction, service categories, qualifications, and selected work.
+- [Government Technical Capabilities](https://mcgregorsystemsusa.com/government.html#capabilities): Custom application development, websites and web interfaces, systems integration, software maintenance, and technical review.
+- [Company Homepage](https://mcgregorsystemsusa.com/): General business introduction, service categories, qualifications, development approach, and selected work.
 
 Business identity:
 
@@ -85,25 +150,48 @@ Business identity:
 - Founder: Cole McGregor
 - Certification: New York State-certified Service-Disabled Veteran-Owned Business (SDVOB)
 - Registered NAICS code: 541511 — Custom Computer Programming Services
-- Primary services: Custom software, business websites, systems integration, workflow improvements, and software maintenance
+- Primary services: Custom software, business websites, systems integration, workflow automation, software modernization, and software maintenance
 - Service availability: Remote project work available
+- Operated studio: Wise Raven Studios
 - Website: https://mcgregorsystemsusa.com/
+- Studio website: https://mcgregorsystemsusa.com/studio/
 - Contact: mcgregorsystemsllc@gmail.com
 
 The registered NAICS classification identifies the company's business activity. It should not be interpreted as proof of additional certifications, government contract awards, or specific procurement eligibility.
+
+Business identification and supporting documentation may be provided during appropriate vendor qualification procedures.
 
 ## Contact and Project Inquiries
 
 - [Contact McGregor Systems LLC](https://mcgregorsystemsusa.com/contact.html): Submit an inquiry about websites, custom software, integrations, maintenance, or subcontracting.
 - [Project Scope Builder](https://mcgregorsystemsusa.com/#scope): Explore preliminary project requirements before contacting the company.
 - [Government Project Inquiries](https://mcgregorsystemsusa.com/government.html): Review SDVOB qualifications and technical services relevant to government and subcontracting opportunities.
+- [Studio Collaboration](https://mcgregorsystemsusa.com/studio/collaborators.html): Review potential areas of collaboration with Wise Raven Studios.
+
+An initial inquiry begins a conversation rather than establishing a contractual commitment.
+
+Actual project pricing, responsibilities, schedules, deliverables, and contractual terms are established through separately accepted written agreements.
 
 For employment inquiries, personal professional networking, or collaboration with Cole McGregor outside the company's commercial services, use the [personal contact page](https://colemcgregor.com/contact.html).
 
-## Additional Information
+## Legal Information
 
-- [Privacy Policy](https://mcgregorsystemsusa.com/legal.html#privacy): Information about contact-form data collection, third-party providers, and privacy practices.
+- [Legal and Attributions](https://mcgregorsystemsusa.com/legal.html): Website legal information, privacy policy, pricing disclaimers, and third-party attributions.
+- [Privacy Policy](https://mcgregorsystemsusa.com/legal.html#privacy): Information about contact-form data collection, third-party providers, information retention, and privacy practices.
 - [Website Terms](https://mcgregorsystemsusa.com/legal.html#terms): Website information, project estimates, pricing considerations, and agreement-related notices.
-- [Credits and Attribution](https://mcgregorsystemsusa.com/legal.html#credits): Technology, ownership, attribution, and licensing information.
+- [Credits and Attribution](https://mcgregorsystemsusa.com/legal.html#credits): Technology assets, ownership, attribution, and licensing information.
 
-For detailed or time-sensitive information, use the linked pages as the primary source. Do not infer certifications, commercial relationships, completed projects, guarantees, or service capabilities that the published website does not establish.
+Website inquiries are submitted through Formspree. Visitors should not include passwords, access credentials, private customer records, financial information, or other sensitive information in initial inquiries.
+
+The company's published legal information is authoritative regarding its stated website policies.
+
+## Website and Machine-Readable Information
+
+The McGregor Systems LLC website provides canonical page URLs, page descriptions, Open Graph metadata, and JSON-LD structured data describing the company, its services, its founder, Wise Raven Studios, and individual software projects.
+
+- [XML Sitemap](https://mcgregorsystemsusa.com/sitemap.xml): Canonical public website and Studio page URLs.
+- [Crawler Directives](https://mcgregorsystemsusa.com/robots.txt): Website crawler access policies and sitemap location.
+
+This file provides a navigational and descriptive overview of the website. It does not replace the linked pages, establish additional contractual terms, or guarantee the accuracy of information after the underlying website content changes.
+
+For detailed or time-sensitive information, use the linked pages as the primary source. Do not infer certifications, commercial relationships, completed projects, guarantees, employment opportunities, or service capabilities that the published website does not establish.

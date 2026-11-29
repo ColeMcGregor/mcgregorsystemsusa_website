@@ -1,4 +1,3 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
@@ -29,9 +28,18 @@
         <loc>https://mcgregorsystemsusa.com/studio/</loc>
     </url>
     <url>
+        <loc>https://mcgregorsystemsusa.com/studio/collaborators.html</loc>
+    </url>
+    <url>
         <loc>https://mcgregorsystemsusa.com/studio/projects/</loc>
     </url>
     <url>
-        <loc>https://mcgregorsystemsusa.com/studio/collaborators.html</loc>
+        <loc>https://mcgregorsystemsusa.com/studio/projects/arithmatic.html</loc>
+    </url>
+    <url>
+        <loc>https://mcgregorsystemsusa.com/studio/projects/skydiver.html</loc>
+    </url>
+    <url>
+        <loc>https://mcgregorsystemsusa.com/studio/projects/minotaur.html</loc>
     </url>
 </urlset>

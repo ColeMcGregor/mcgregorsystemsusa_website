@@ -1,9 +1,9 @@
-
 /* Selected Work page.
    Unified editorial project entries with explicitly identified contexts.
    Shared layout, typography, and color variables come from site.css.
    Wise Raven Studios uses scoped navy-and-gold accents.
 */
+
 
 /* Introduction */
 
@@ -54,6 +54,7 @@
     font-size: 13px;
     line-height: 1.85;
 }
+
 
 /* Unified project list */
 
@@ -124,6 +125,7 @@
     font-size: 10px;
     line-height: 1.5;
 }
+
 
 /* RAS report illustration */
 
@@ -210,6 +212,7 @@
 .work-report-row div:first-child {
     width: 75%;
 }
+
 
 /* Project descriptions */
 
@@ -300,6 +303,7 @@
     font-style: italic;
 }
 
+
 /* Expandable technical details */
 
 .work-details {
@@ -339,6 +343,7 @@
 .work-details-body p:last-child {
     margin-bottom: 0;
 }
+
 
 /* Shared screenshot carousel */
 
@@ -429,6 +434,58 @@
     display: none !important;
 }
 
+
+/* RAS screenshot carousel */
+
+.work-carousel--ras {
+    margin: 24px 0 18px;
+}
+
+.work-carousel--ras .work-carousel-stage {
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    gap: 9px;
+}
+
+.work-ras-image-frame {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid rgba(20, 39, 49, .13);
+    border-radius: 4px;
+    background: #f7faf8;
+    box-shadow: 0 12px 28px rgba(20, 39, 49, .11);
+}
+
+.work-ras-image-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
+.work-carousel--ras .work-carousel-caption {
+    color: #315e53;
+}
+
+.work-ras-disclosure {
+    margin: 15px 0 0;
+    padding: 11px 13px;
+    border-left: 2px solid #82ad9b;
+    background: rgba(255, 255, 255, .45);
+    color: #526c63;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.work-ras-disclosure strong {
+    color: #315e53;
+}
+
+
 /* EldVatten desktop monitor */
 
 .work-carousel--desktop {
@@ -506,6 +563,7 @@
     box-shadow: 0 5px 9px rgba(21, 47, 42, .16);
 }
 
+
 /* Healthcare project image */
 
 .work-project-image-frame {
@@ -520,11 +578,13 @@
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: auto 4 / 3;
     max-height: 380px;
     object-fit: contain;
     border: 1px solid rgba(20, 39, 49, .14);
     box-shadow: 0 13px 30px rgba(20, 39, 49, .12);
 }
+
 
 /* Wise Raven Studios entry.
    Same project layout, but studio-specific visual identity. */
@@ -586,6 +646,7 @@
     outline: 2px solid #916d20;
     outline-offset: 4px;
 }
+
 
 /* Arith-Matic phone carousel */
 
@@ -686,6 +747,7 @@
     background: #2c424f;
 }
 
+
 /* Wise Raven Studios link section */
 
 .work-page .work-studio {
@@ -750,6 +812,7 @@
     line-height: 1.85;
 }
 
+
 /* Closing invitation */
 
 .work-page .work-page-cta {
@@ -789,6 +852,7 @@
     flex: 0 0 auto;
 }
 
+
 /* Anchor positioning and focus */
 
 .work-page #ras-systems,
@@ -803,6 +867,7 @@
     outline: 2px solid var(--accent);
     outline-offset: 4px;
 }
+
 
 /* Responsive layout */
 
@@ -909,6 +974,16 @@
         padding: 17px 12px;
     }
 
+    .work-carousel--ras .work-carousel-stage {
+        grid-template-columns: 29px minmax(0, 1fr) 29px;
+        gap: 5px;
+    }
+
+    .work-carousel--ras .work-carousel-arrow {
+        width: 29px;
+        height: 40px;
+    }
+
     .work-carousel--desktop .work-carousel-stage {
         grid-template-columns: 29px minmax(0, 1fr) 29px;
         gap: 5px;
@@ -956,6 +1031,9 @@
         padding: 27px 23px;
     }
 }
+
+
+/* Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
     .work-report-document,
