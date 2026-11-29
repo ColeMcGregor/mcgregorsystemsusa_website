@@ -1,8 +1,7 @@
-
 /**
  * Homepage project planner.
- * Generates the controls, updates the starting price, and copies selections
- * into the existing Formspree inquiry form without submitting the form.
+ * Generates the controls, updates the starting price, and transfers
+ * selections to the contact form without submitting it.
  */
 
 import {
@@ -63,60 +62,34 @@ function buildInquirySummary(state) {
 }
 
 function copyScopeToInquiry(state) {
-    const contactSection = document.getElementById("contact");
-    const form = document.getElementById("project-inquiry");
-    const details = form?.querySelector('[name="project_details"]');
-    const service = form?.querySelector('[name="service"]');
-
-    if (!contactSection || !form || !details) {
-        return;
-    }
-
     const serviceName = state.kind === "website"
-        ? "Custom website"
+        ? "Business website"
         : state.kind === "app"
             ? "Custom software"
             : "Website and custom software";
 
-    if (service) {
-        if (![...service.options].some((option) => option.value === serviceName)) {
-            service.add(new Option(serviceName, serviceName));
-        }
+    const inquiry = {
+        service: serviceName,
+        summary: buildInquirySummary(state)
+    };
 
-        service.value = serviceName;
+    try {
+        sessionStorage.setItem(
+            "projectScope",
+            JSON.stringify(inquiry)
+        );
+    } catch (error) {
+        console.error("Unable to transfer project scope:", error);
+
+        window.alert(
+            "Your browser could not transfer the project summary. " +
+            "You can still contact us directly."
+        );
+
+        return;
     }
 
-    // Remove only the summary we generated previously; preserve the visitor's writing.
-    const previousSummary = details.dataset.scopeSummary;
-    let visitorText = details.value;
-
-    if (previousSummary && visitorText.startsWith(previousSummary)) {
-        visitorText = visitorText.slice(previousSummary.length).trimStart();
-    }
-
-    const summary = buildInquirySummary(state);
-
-    details.value = visitorText.trim()
-        ? `${summary}\n\n${visitorText}`
-        : `${summary}\n\n`;
-
-    details.dataset.scopeSummary = summary;
-
-    const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    contactSection.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth",
-        block: "start"
-    });
-
-    details.focus({ preventScroll: true });
-
-    details.setSelectionRange(
-        details.value.length,
-        details.value.length
-    );
+    window.location.href = "contact.html#project-inquiry";
 }
 
 export function initializeScopeBuilder() {
