@@ -1,4 +1,3 @@
-
 /* About page layout.
    Content is stored in HTML.
    Shared colors, typography, and buttons are defined in site.css. */
@@ -156,25 +155,65 @@
     margin-bottom: 0;
 }
 
-.about-founder-portrait {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    width: 100%;
-    max-width: 390px;
-    height: 420px;
-    margin-left: auto;
-    overflow: hidden;
-    background: transparent;
-    border: none;
+/* Shared editorial photograph treatment.
+   The offset is reserved in the figure's dimensions and margins
+   so the backing remains inside the available layout space. */
+.about-photo {
+    --photo-offset: 14px;
+
+    box-sizing: border-box;
+    display: block;
+    min-width: 0;
+    width: calc(100% - var(--photo-offset));
+    margin: 0 var(--photo-offset) var(--photo-offset) 0;
+    padding: 8px 8px 0;
+
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 0;
+
+    box-shadow:
+        var(--photo-offset)
+        var(--photo-offset)
+        0
+        var(--dark);
 }
 
-.about-founder-portrait img {
+.about-photo img {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center bottom;
+    height: auto;
+    border-radius: 0;
+}
+
+/* Documentary-style photograph caption */
+.about-photo-caption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px 6px 13px;
+
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.about-photo-caption::before {
+    content: "";
+    display: block;
+    flex: 0 0 26px;
+
+    height: 1px;
+    background: var(--accent);
+}
+
+/* Primary founder photograph */
+.about-founder-portrait {
+    max-width: 380px;
+    margin-left: auto;
 }
 
 /* Company background */
@@ -188,12 +227,23 @@
     gap: clamp(36px, 7vw, 95px);
 }
 
+.about-background-heading {
+    min-width: 0;
+    width: 100%;
+}
+
 .about-background-heading h2 {
     max-width: 500px;
     margin: 13px 0 0;
     font-size: clamp(31px, 3.7vw, 49px);
     line-height: 1.13;
     letter-spacing: -.045em;
+}
+
+/* Secondary photograph beneath the background heading */
+.about-background-portrait {
+    max-width: 340px;
+    margin: 26px var(--photo-offset) var(--photo-offset) 0;
 }
 
 .about-background-content > p {
@@ -444,8 +494,16 @@
         gap: 30px;
     }
 
+    .about-photo {
+        --photo-offset: 12px;
+    }
+
     .about-founder-portrait {
-        height: 380px;
+        max-width: 340px;
+    }
+
+    .about-background-portrait {
+        max-width: 300px;
     }
 }
 
@@ -481,11 +539,19 @@
         gap: 30px;
     }
 
+    .about-photo {
+        --photo-offset: 10px;
+    }
+
     .about-founder-portrait {
-        width: 100%;
         max-width: 340px;
-        height: 360px;
-        margin: 0 auto;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .about-background-portrait {
+        max-width: 280px;
+        margin: 24px auto var(--photo-offset);
     }
 
     .about-values-heading {
@@ -527,8 +593,22 @@
         gap: 13px;
     }
 
+    .about-photo {
+        --photo-offset: 8px;
+
+        padding: 6px 6px 0;
+    }
+
     .about-founder-portrait {
         max-width: 300px;
-        height: 320px;
+    }
+
+    .about-background-portrait {
+        max-width: 235px;
+    }
+
+    .about-photo-caption {
+        padding: 10px 5px 11px;
+        font-size: 12px;
     }
 }
