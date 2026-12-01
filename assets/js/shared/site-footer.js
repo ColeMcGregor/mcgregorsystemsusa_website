@@ -53,7 +53,7 @@ export function renderSiteFooter(siteRoot) {
                     <div class="footer-column footer-column--brand">
                         <div class="brand">
                             <span class="brand-mark">
-                                <img src="${companyLogo}" alt="" loading="lazy">
+                                <img src="${companyLogo}" alt="McGregor Systems LLC Logo" loading="lazy">
                             </span>
                             <div>
                                 <div class="brand-name">McGregor Systems</div>
