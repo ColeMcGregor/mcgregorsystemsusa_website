@@ -50,7 +50,7 @@ export function renderSiteHeader(siteRoot) {
             <div class="shell">
                 <a class="brand" href="${resolve("index.html")}">
                     <span class="brand-mark">
-                        <img src="${companyLogo}" alt="">
+                        <img src="${companyLogo}" alt="McGregor Systems LLC Logo">
                     </span>
                     <div class ="brand-text-group">
                         <div class="brand-name">McGregor Systems</div>
