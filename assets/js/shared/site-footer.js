@@ -1,4 +1,3 @@
-
 /**
  * Shared footer content and links.
  * Presentation is defined in assets/css/components/footer.css.
@@ -9,7 +8,8 @@ const exploreLinks = [
     { label: "Scope builder", path: "index.html#scope" },
     { label: "Selected work", path: "work.html" },
     { label: "Our process", path: "process.html" },
-    { label: "About", path: "about.html" }
+    { label: "About", path: "about.html" },
+    { label: "Frequently asked questions", path: "faq.html" }
 ];
 
 const contactLinks = [

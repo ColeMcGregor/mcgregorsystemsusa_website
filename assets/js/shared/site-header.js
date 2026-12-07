@@ -1,4 +1,3 @@
-
 /**
  * Shared header content and navigation links.
  * Presentation is defined in assets/css/components/header.css.
@@ -10,7 +9,8 @@ const navigationItems = [
     { label: "Work", path: "work.html", page: "work.html" },
     { label: "Process", path: "process.html", page: "process.html" },
     { label: "Government", path: "government.html", page: "government.html" },
-    { label: "About", path: "about.html", page: "about.html" }
+    { label: "About", path: "about.html", page: "about.html" },
+    { label: "FAQ", path: "faq.html", page: "faq.html" }
 ];
 
 export function renderSiteHeader(siteRoot) {
@@ -52,7 +52,7 @@ export function renderSiteHeader(siteRoot) {
                     <span class="brand-mark">
                         <img src="${companyLogo}" alt="McGregor Systems LLC Logo">
                     </span>
-                    <div class ="brand-text-group">
+                    <div class="brand-text-group">
                         <div class="brand-name">McGregor Systems</div>
                         <div class="brand-sub">Software Engineering · LLC</div>
                     </div>
