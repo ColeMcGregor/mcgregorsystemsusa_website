@@ -1,0 +1,944 @@
+/* Dedicated service pages.
+   Shared layout for all six commercial service pages.
+
+   Shared colors, typography, buttons, and layout utilities
+   are defined in site.css.
+
+   Native question disclosure controls are defined in faq.css.
+   Published prices are supplied by service-pricing.js. */
+
+
+/* =========================================================
+   Shared service page layout
+   ========================================================= */
+
+.service-detail-page {
+    background: var(--paper);
+}
+
+.service-detail-page .section {
+    padding: 64px 0;
+}
+
+.service-detail-page .section-head {
+    margin-bottom: 27px;
+}
+
+.service-detail-page .section-head h2 {
+    font-size: clamp(28px, 3.3vw, 42px);
+}
+
+.service-detail-page .section-head p {
+    line-height: 1.75;
+}
+
+.service-detail-inline-link {
+    color: var(--accent);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.service-detail-inline-link:hover {
+    color: var(--dark);
+}
+
+
+/* =========================================================
+   Breadcrumb navigation
+   ========================================================= */
+
+.service-breadcrumbs {
+    padding: 16px 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+}
+
+.service-breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: 0;
+    padding: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.6;
+    list-style: none;
+}
+
+.service-breadcrumbs li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.service-breadcrumbs li + li::before {
+    color: var(--muted);
+    font-weight: 400;
+    content: "/";
+}
+
+.service-breadcrumbs a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.service-breadcrumbs [aria-current="page"] {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   Editorial service hero
+
+   The title spans the content width.
+   A compact introduction sits beside a service illustration.
+   ========================================================= */
+
+.service-detail-intro {
+    padding: 50px 0 58px;
+    background: var(--surface-tinted);
+    border-bottom: 1px solid var(--line);
+}
+
+.service-detail-intro-heading {
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--line);
+}
+
+.service-detail-intro-heading .caps {
+    color: var(--accent);
+}
+
+.service-detail-intro-heading h1 {
+    max-width: 1000px;
+    margin: 15px 0 0;
+    color: var(--ink);
+    font-size: clamp(38px, 5.5vw, 66px);
+    font-weight: 720;
+    line-height: 1.08;
+    letter-spacing: -.055em;
+    overflow-wrap: break-word;
+}
+
+.service-detail-intro-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 65px);
+}
+
+.service-detail-intro-copy {
+    min-width: 0;
+}
+
+.service-detail-intro-copy h2 {
+    max-width: 560px;
+    margin: 0 0 17px;
+    color: var(--accent);
+    font-family: var(--serif);
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.25;
+    letter-spacing: -.025em;
+}
+
+.service-detail-intro-copy p {
+    max-width: 570px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.85;
+}
+
+.service-detail-intro-copy p + p {
+    margin-top: 13px;
+}
+
+.service-detail-intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 11px;
+    margin-top: 24px;
+}
+
+
+/* =========================================================
+   Service-specific hero illustrations
+
+   Illustrations use inline SVG and existing brand colors.
+   No external image libraries or scripts are required.
+   ========================================================= */
+
+.service-detail-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    margin: 0;
+    padding: 26px;
+    overflow: hidden;
+    background: var(--dark);
+    border: 1px solid var(--darker);
+    box-shadow: 8px 8px 0 var(--accentLight);
+}
+
+.service-detail-visual svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.service-detail-visual figcaption {
+    margin-top: 12px;
+    padding-top: 13px;
+    border-top: 1px solid var(--footer-border);
+    color: var(--text-on-dark-muted);
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.6;
+    letter-spacing: .065em;
+    text-transform: uppercase;
+}
+
+
+/* =========================================================
+   Combined capabilities and practical applications
+   ========================================================= */
+
+.service-detail-capabilities {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+}
+
+.service-detail-capability-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+}
+
+.service-detail-capability {
+    min-width: 0;
+    padding: 25px 24px 26px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.service-detail-capability:not(:nth-child(3n + 1)) {
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+}
+
+.service-detail-capability-number {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.service-detail-capability h3 {
+    margin: 0 0 9px;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -.025em;
+}
+
+.service-detail-capability p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.service-detail-section-note {
+    max-width: 800px;
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.service-detail-section-note a {
+    color: var(--accent);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+
+/* =========================================================
+   Relevant engineering work
+   ========================================================= */
+
+.service-detail-work {
+    background: var(--surface-tinted);
+    border-bottom: 1px solid var(--line);
+}
+
+.service-detail-work-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.service-detail-work-card {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    min-width: 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+}
+
+.service-detail-work-card--text {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.service-detail-work-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    overflow: hidden;
+    padding: 12px;
+    background: var(--visual-sage);
+    border-right: 1px solid var(--line);
+}
+
+.service-detail-work-image img {
+    display: block;
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+}
+
+.service-detail-work-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 22px;
+}
+
+.service-detail-work-type {
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.5;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+}
+
+.service-detail-work-copy h3 {
+    margin: 10px 0;
+    color: var(--ink);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -.03em;
+}
+
+.service-detail-work-copy p {
+    margin: 0 0 15px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+.service-detail-work-copy .btn-link {
+    align-self: flex-start;
+    margin-top: auto;
+    color: var(--accent);
+}
+
+
+/* =========================================================
+   Pricing and project approach
+   ========================================================= */
+
+.service-detail-page .service-detail-pricing {
+    padding: 56px 0;
+    background: var(--dark);
+    color: var(--text-on-dark);
+}
+
+.service-detail-pricing .section-head h2 {
+    color: var(--text-on-dark);
+}
+
+.service-detail-pricing .section-head .caps {
+    color: var(--lime);
+}
+
+.service-detail-pricing .section-head p {
+    color: var(--text-on-dark-muted);
+}
+
+.service-detail-pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.service-detail-pricing-card {
+    min-width: 0;
+    padding: 23px;
+    background: var(--paper);
+    color: var(--ink);
+    border-top: 3px solid var(--accent);
+}
+
+.service-detail-pricing-card h3 {
+    margin: 0 0 12px;
+    color: var(--ink);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -.025em;
+}
+
+.service-detail-price {
+    color: var(--accent);
+    font-size: clamp(20px, 2.3vw, 27px);
+    font-weight: 750;
+    line-height: 1.35;
+    letter-spacing: -.035em;
+}
+
+.service-detail-pricing-card > p {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.service-detail-pricing-card .service-pricing-notice,
+.service-detail-quote-main .service-pricing-notice {
+    color: var(--muted);
+}
+
+.service-detail-pricing-card .service-pricing-notice a,
+.service-detail-quote-main .service-pricing-notice a {
+    color: var(--accent);
+}
+
+
+/* Individually quoted services */
+
+.service-detail-quote-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+    gap: 14px;
+}
+
+.service-detail-quote-main,
+.service-detail-quote-factors {
+    min-width: 0;
+    padding: 26px;
+}
+
+.service-detail-quote-main {
+    background: var(--paper);
+    color: var(--ink);
+    border-top: 3px solid var(--accent);
+}
+
+.service-detail-quote-main h3 {
+    margin: 0 0 12px;
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -.03em;
+}
+
+.service-detail-quote-main p {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.service-detail-quote-factors {
+    background: var(--visual-dark);
+    border: 1px solid var(--footer-border);
+}
+
+.service-detail-quote-factors h3 {
+    margin: 0 0 13px;
+    color: var(--text-on-dark);
+    font-size: 19px;
+    line-height: 1.3;
+}
+
+.service-detail-quote-factors ul {
+    margin: 0;
+    padding-left: 17px;
+    color: var(--text-on-dark-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.service-detail-quote-factors li + li {
+    margin-top: 7px;
+}
+
+.service-detail-quote-factors li::marker {
+    color: var(--lime);
+}
+
+
+/* Pricing footer and project planning links */
+
+.service-detail-pricing-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px 30px;
+    margin-top: 24px;
+}
+
+.service-detail-pricing-footer p {
+    flex: 1 1 440px;
+    max-width: 690px;
+    margin: 0;
+    color: var(--text-on-dark-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.service-detail-pricing-footer p a {
+    color: var(--lime);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.service-detail-pricing-footer p a:hover {
+    color: var(--text-on-dark);
+}
+
+.service-detail-pricing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.service-detail-pricing a:focus-visible {
+    outline-color: var(--lime);
+}
+
+.service-detail-pricing-card a:focus-visible,
+.service-detail-quote-main a:focus-visible {
+    outline-color: var(--focus-outline);
+}
+
+
+/* =========================================================
+   Service-specific FAQ
+
+   Reuse native disclosure controls from faq.css.
+   ========================================================= */
+
+.service-detail-faq {
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+}
+
+.service-detail-faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 2fr);
+    align-items: start;
+    gap: clamp(25px, 5vw, 55px);
+}
+
+.service-detail-faq-copy {
+    min-width: 0;
+}
+
+.service-detail-faq-copy h2 {
+    margin: 12px 0 15px;
+    color: var(--ink);
+    font-size: clamp(27px, 3.2vw, 37px);
+    font-weight: 690;
+    line-height: 1.18;
+    letter-spacing: -.04em;
+    overflow-wrap: break-word;
+}
+
+.service-detail-faq-copy h2 em {
+    color: var(--accent);
+    font-family: var(--serif);
+    font-weight: 400;
+}
+
+.service-detail-faq-copy p {
+    margin: 0 0 17px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.service-detail-faq-copy .btn-link {
+    color: var(--accent);
+}
+
+.service-detail-faq .faq-question-list {
+    gap: 8px;
+}
+
+.service-detail-faq .faq-question > summary {
+    min-height: 56px;
+    padding: 16px 20px;
+    font-size: 14px;
+}
+
+.service-detail-faq .faq-answer {
+    padding: 17px 20px 20px;
+    line-height: 1.8;
+}
+
+
+/* =========================================================
+   Compact related-service navigation
+   ========================================================= */
+
+.service-detail-related {
+    padding: 32px 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+}
+
+.service-detail-related-grid {
+    display: grid;
+    grid-template-columns: minmax(150px, .35fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px 30px;
+}
+
+.service-detail-related h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.service-detail-related-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 13px 25px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.service-detail-related-links a {
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.service-detail-related-links a:hover {
+    color: var(--dark);
+}
+
+
+/* =========================================================
+   Closing project inquiry
+   ========================================================= */
+
+.service-detail-contact {
+    padding: 48px 0;
+    background: var(--dark);
+    color: var(--text-on-dark);
+}
+
+.service-detail-contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 26px;
+}
+
+.service-detail-contact .caps {
+    color: var(--lime);
+}
+
+.service-detail-contact h2 {
+    margin: 10px 0 13px;
+    color: var(--text-on-dark);
+    font-size: clamp(30px, 3.8vw, 44px);
+    font-weight: 690;
+    line-height: 1.15;
+    letter-spacing: -.04em;
+}
+
+.service-detail-contact h2 em {
+    color: var(--lime);
+    font-family: var(--serif);
+    font-weight: 400;
+}
+
+.service-detail-contact p {
+    max-width: 650px;
+    margin: 0;
+    color: var(--text-on-dark-muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.service-detail-contact .btn {
+    justify-self: start;
+}
+
+.service-detail-contact .btn:focus-visible {
+    outline-color: var(--lime);
+}
+
+
+/* =========================================================
+   Tablet layouts
+   ========================================================= */
+
+@media (max-width: 980px) {
+    .service-detail-page .section {
+        padding: 54px 0;
+    }
+
+    .service-detail-intro-grid {
+        gap: 30px;
+    }
+
+    .service-detail-visual {
+        padding: 20px;
+    }
+
+    .service-detail-capability-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .service-detail-capability:not(:nth-child(3n + 1)) {
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .service-detail-capability:nth-child(even) {
+        padding-left: 22px;
+        border-left: 1px solid var(--line);
+    }
+
+    .service-detail-work-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-detail-work-image {
+        min-height: 150px;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .service-detail-pricing-card {
+        padding: 20px;
+    }
+
+    .service-detail-faq-grid {
+        gap: 28px;
+    }
+}
+
+
+/* =========================================================
+   Mobile layouts
+   ========================================================= */
+
+@media (max-width: 720px) {
+    .service-detail-page .section {
+        padding: 44px 0;
+    }
+
+    .service-breadcrumbs {
+        padding: 13px 0;
+    }
+
+    .service-detail-intro {
+        padding: 35px 0 40px;
+    }
+
+    .service-detail-intro-heading {
+        margin-bottom: 23px;
+        padding-bottom: 22px;
+    }
+
+    .service-detail-intro-heading h1 {
+        font-size: clamp(33px, 7vw, 49px);
+    }
+
+    .service-detail-intro-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .service-detail-intro-copy h2 {
+        font-size: 27px;
+    }
+
+    .service-detail-intro-copy p {
+        font-size: 14px;
+    }
+
+    .service-detail-visual {
+        width: calc(100% - 6px);
+        max-width: 480px;
+        margin-inline: auto;
+        padding: 22px;
+        box-shadow: 6px 6px 0 var(--accentLight);
+    }
+
+    .service-detail-capability {
+        padding-top: 22px;
+        padding-bottom: 22px;
+    }
+
+    .service-detail-work-grid,
+    .service-detail-pricing-grid,
+    .service-detail-quote-grid,
+    .service-detail-faq-grid,
+    .service-detail-related-grid,
+    .service-detail-contact-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-detail-work-card {
+        grid-template-columns: minmax(0, .65fr) minmax(0, 1fr);
+    }
+
+    .service-detail-work-card--text {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-detail-work-image {
+        border-bottom: none;
+        border-right: 1px solid var(--line);
+    }
+
+    .service-detail-page .service-detail-pricing {
+        padding: 44px 0;
+    }
+
+    .service-detail-pricing-footer {
+        align-items: flex-start;
+    }
+
+    .service-detail-pricing-footer p {
+        flex-basis: 100%;
+    }
+
+    .service-detail-faq-grid {
+        gap: 23px;
+    }
+
+    .service-detail-related {
+        padding: 26px 0;
+    }
+
+    .service-detail-related-grid {
+        gap: 14px;
+    }
+
+    .service-detail-contact {
+        padding: 38px 0;
+    }
+}
+
+
+/* =========================================================
+   Small mobile screens
+   ========================================================= */
+
+@media (max-width: 480px) {
+    .service-breadcrumbs ol {
+        gap: 5px 9px;
+        font-size: 10px;
+    }
+
+    .service-breadcrumbs li {
+        gap: 9px;
+    }
+
+    .service-detail-intro-actions {
+        align-items: stretch;
+    }
+
+    .service-detail-intro-actions .btn {
+        width: 100%;
+    }
+
+    .service-detail-capability-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-detail-capability,
+    .service-detail-capability:nth-child(even) {
+        padding: 19px 0;
+        border-left: none;
+    }
+
+    .service-detail-capability-number {
+        margin-bottom: 7px;
+    }
+
+    .service-detail-capability h3 {
+        font-size: 18px;
+    }
+
+    .service-detail-work-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-detail-work-image {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .service-detail-work-copy {
+        padding: 20px;
+    }
+
+    .service-detail-pricing-card {
+        padding: 21px;
+    }
+
+    .service-detail-pricing-actions {
+        width: 100%;
+    }
+
+    .service-detail-pricing-actions .btn {
+        width: 100%;
+    }
+
+    .service-detail-faq .faq-question > summary {
+        gap: 12px;
+        padding: 15px 16px;
+    }
+
+    .service-detail-faq .faq-answer {
+        padding: 16px;
+    }
+
+    .service-detail-contact .btn {
+        width: 100%;
+    }
+}

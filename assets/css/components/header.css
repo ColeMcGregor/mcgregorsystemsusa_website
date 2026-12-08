@@ -111,7 +111,9 @@
     white-space: nowrap;
 }
 
-.nav-links a[aria-current="page"] {
+/* Highlight the current page or its parent navigation section. */
+.nav-links a[aria-current="page"],
+.nav-links a[aria-current="location"] {
     color: var(--accent);
 }
 

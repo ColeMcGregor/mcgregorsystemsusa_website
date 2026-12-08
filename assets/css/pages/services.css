@@ -1,7 +1,9 @@
-
 /* Services page layout.
    Shared colors, typography, buttons, and base service cards
-   are defined in site.css. */
+   are defined in site.css.
+
+   Dedicated service pages use service-detail.css. */
+
 
 /* Introduction — asymmetric editorial */
 .services-page .services-intro {
@@ -78,6 +80,7 @@
     font-size: 13px;
     line-height: 1.8;
 }
+
 
 /* 01 / Service capabilities */
 .services-capabilities {
@@ -187,6 +190,8 @@
     margin-bottom: 0;
 }
 
+
+/* Shared service capability links */
 .services-capability-link {
     display: inline-flex;
     align-items: center;
@@ -214,6 +219,63 @@
     font-weight: 400;
 }
 
+
+/* Capability card navigation.
+
+   The dedicated service page is the primary destination.
+   Pricing remains available through a separate in-page link. */
+
+.services-capability-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    margin-top: 25px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.services-capability-actions .services-capability-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin: 0;
+    padding: 7px 0;
+    border: none;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.services-capability-pricing-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 7px 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+.services-capability-pricing-link span {
+    flex: 0 0 auto;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.services-capability-pricing-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+
+/* Capability section footer */
 .services-capabilities-footer {
     display: flex;
     align-items: center;
@@ -248,6 +310,7 @@
     text-decoration: underline;
     text-underline-offset: 4px;
 }
+
 
 /* 02 / Service details and pricing */
 .services-page .services-details {
@@ -311,6 +374,66 @@
     line-height: 1.85;
 }
 
+
+/* Pricing section navigation.
+
+   Provide direct access to the dedicated service page
+   while preserving links to the general FAQ. */
+
+.services-detail-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 24px;
+    max-width: 850px;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line);
+}
+
+.services-detail-page-link,
+.services-detail-links .services-capability-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: auto;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 28px;
+    margin: 0;
+    padding: 3px 0;
+    border: none;
+    font-size: 12px;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+.services-detail-page-link {
+    color: var(--accent);
+    font-weight: 750;
+}
+
+.services-detail-links .services-capability-link {
+    color: var(--muted);
+    font-weight: 650;
+}
+
+.services-detail-page-link span,
+.services-detail-links .services-capability-link span {
+    flex: 0 0 auto;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.services-detail-page-link:hover,
+.services-detail-links .services-capability-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+
 /* Package cards for software and websites */
 .service-plan-grid {
     display: grid;
@@ -364,6 +487,7 @@
     font-size: 14px;
     line-height: 1.75;
 }
+
 
 /* Custom quote panels for services 03–06 */
 .services-quote-card {
@@ -481,6 +605,7 @@
     line-height: 1.8;
 }
 
+
 /* 03 / General pricing notes */
 .services-page .services-pricing-notes {
     background: var(--cream);
@@ -581,6 +706,7 @@
     text-underline-offset: 4px;
 }
 
+
 /* Closing contact invitation */
 .services-page .services-cta {
     padding: 75px 0;
@@ -619,6 +745,7 @@
     flex: 0 0 auto;
 }
 
+
 /* Anchor positioning */
 .services-page #capabilities,
 .services-page #service-details,
@@ -626,11 +753,17 @@
     scroll-margin-top: 95px;
 }
 
+
 /* Keyboard focus */
 .services-page a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 4px;
 }
+
+.services-page .services-cta a:focus-visible {
+    outline-color: var(--lime);
+}
+
 
 /* Tablet and smaller desktop */
 @media (max-width: 1050px) {
@@ -650,6 +783,7 @@
         gap: 38px;
     }
 }
+
 
 /* Tablet */
 @media (max-width: 850px) {
@@ -680,6 +814,7 @@
     }
 }
 
+
 /* Mobile */
 @media (max-width: 720px) {
     .services-page .services-intro {
@@ -698,6 +833,10 @@
     .services-capability-grid,
     .service-plan-grid {
         grid-template-columns: 1fr;
+    }
+
+    .services-capability-actions {
+        margin-top: 22px;
     }
 
     .services-capabilities-footer {
@@ -728,6 +867,20 @@
         font-size: clamp(26px, 5.5vw, 36px);
     }
 
+    .services-detail-links {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        margin-top: 16px;
+        padding-top: 8px;
+    }
+
+    .services-detail-page-link,
+    .services-detail-links .services-capability-link {
+        min-height: 44px;
+        padding: 7px 0;
+    }
+
     .service-plan-card h4 {
         min-height: 0;
     }
@@ -741,6 +894,7 @@
         padding: 65px 0;
     }
 }
+
 
 /* Small screens */
 @media (max-width: 430px) {
@@ -770,6 +924,15 @@
         font-size: 25px;
     }
 
+    .services-capability-actions .services-capability-link {
+        font-size: 12px;
+    }
+
+    .services-detail-page-link,
+    .services-detail-links .services-capability-link {
+        font-size: 12px;
+    }
+
     .service-plan-card .core-copy {
         padding: 28px 23px;
     }
@@ -787,6 +950,7 @@
         padding: 27px 23px;
     }
 }
+
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {

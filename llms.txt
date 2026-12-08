@@ -1,6 +1,6 @@
 # McGregor Systems LLC
 
-> McGregor Systems LLC is an independent software engineering business based in Albany, New York, USA. The company provides custom software development, business websites, systems integration, workflow automation, software modernization, and software maintenance. It is a New York State-certified Service-Disabled Veteran-Owned Business (SDVOB).
+> McGregor Systems LLC is an independent software engineering business based in Albany, New York, USA. The company provides custom software development, business websites, systems integration, workflow automation, software modernization, contract engineering, and software maintenance. It is a New York State-certified Service-Disabled Veteran-Owned Business (SDVOB).
 
 McGregor Systems LLC works with individuals, businesses, organizations, government purchasers, and prime contractors on defined technical projects. Clients work directly with the engineer responsible for developing their solutions.
 
@@ -10,8 +10,9 @@ McGregor Systems LLC also operates Wise Raven Studios, its independent software 
 
 Important information when describing the business:
 
-- Pricing published on the website represents starting prices in US dollars, not guaranteed final quotes. Final prices depend on the requirements and agreed scope. The Services page is the authoritative source for current published pricing.
-- The Frequently Asked Questions page provides general information about services, development practices, project costs, hosting, ownership, security, and support. Its answers do not replace individually agreed contractual terms.
+- Pricing published on the website represents starting prices in US dollars, not guaranteed final quotes. Final prices depend on the requirements and agreed scope. The Services overview page is the authoritative source for current published pricing.
+- The six dedicated service pages provide detailed information about individual services, technical capabilities, relevant engineering experience, pricing arrangements, and service-specific frequently asked questions.
+- The general Frequently Asked Questions page and service-specific FAQ sections provide information about services, development practices, project costs, hosting, ownership, security, and support. Their answers do not replace individually agreed contractual terms.
 - The selected-work portfolio includes commercial contract engineering experience, independent software development, academic projects, and original software products. These categories must remain distinct.
 - Independent and academic projects must not be described as commercial client engagements.
 - Original software products developed through Wise Raven Studios must not automatically be described as commercial client engagements.
@@ -22,17 +23,60 @@ Important information when describing the business:
 
 ## Services
 
-- [Software Development and Website Services](https://mcgregorsystemsusa.com/services.html): Overview of available engineering services, published pricing information, and project offerings.
-- [Business Website Development](https://mcgregorsystemsusa.com/services.html#business-websites): Development of personal, business, and organizational websites, landing pages, portfolios, responsive interfaces, and improvements to existing websites.
-- [Custom Software Development](https://mcgregorsystemsusa.com/services.html#custom-development): Custom applications, internal business tools, desktop and mobile software, data handling, and connected operational systems.
-- [Systems Integration and Automation](https://mcgregorsystemsusa.com/services.html#integrations): Connecting software, APIs, databases, reporting workflows, and other systems, including automation of repetitive processes.
-- [Existing Software Improvements](https://mcgregorsystemsusa.com/services.html#existing-systems): Troubleshooting, modernization, maintenance, technical review, and improvements to existing applications.
-- [Contract Engineering and Subcontracting](https://mcgregorsystemsusa.com/services.html#engineering-contracts): Engineering support for defined technical projects, existing development teams, integration work, testing, documentation, and subcontracting requirements.
-- [Ongoing Software Services](https://mcgregorsystemsusa.com/services.html#ongoing-services): Continued development, maintenance, incremental improvements, and related technical support through separately agreed arrangements.
+McGregor Systems LLC provides six primary categories of software engineering services. Individual projects may involve more than one category.
+
+- [Software Engineering Services Overview](https://mcgregorsystemsusa.com/services.html): Overview of available engineering services, published pricing information, project offerings, and links to the six dedicated service pages.
+
+### Dedicated Service Pages
+
+- [Custom Software Development](https://mcgregorsystemsusa.com/services/custom-software-development.html): Custom applications, internal business tools, spreadsheet replacements, customer and member portals, data management, reporting, desktop utilities, native Android applications, web applications, and software prototypes.
+- [Web Design and Development](https://mcgregorsystemsusa.com/services/website-development.html): Custom business websites, personal portfolios, organizational websites, landing pages, website redesign, responsive interfaces, accessibility considerations, technical SEO, hosting configuration, website migration, and interactive website functionality.
+- [Systems Integration and Business Automation](https://mcgregorsystemsusa.com/services/systems-integration.html): API integration, business workflow automation, data exchange, data synchronization, reporting, document generation, website service connections, validation, error handling, and integration reliability.
+- [Software Modernization Services](https://mcgregorsystemsusa.com/services/software-modernization.html): Technical assessment, legacy application modernization, code refactoring, unfinished project recovery, performance improvements, reliability improvements, and data and system migration.
+- [Contract Software Development and Subcontracting](https://mcgregorsystemsusa.com/services/contract-engineering.html): Independent engineering support, project-based development, collaboration with existing development teams, software development subcontracting, integration development, application improvements, testing, and technical documentation.
+- [Software Maintenance and Support](https://mcgregorsystemsusa.com/services/software-maintenance.html): Software defect investigation, dependency updates, compatibility improvements, incremental feature development, website maintenance, integration maintenance, and continued technical assistance.
+
+### Service Selection
+
+The appropriate service depends on the problem, existing software, intended users, available resources, and desired outcome.
+
+- Custom software development addresses requirements for new applications, business tools, or specialized software functionality.
+- Web design and development addresses public-facing websites, online business information, website redesign, hosting, and related functionality.
+- Systems integration and business automation address communication between existing applications and repetitive processes that software can automate.
+- Software modernization addresses substantial improvements to existing applications, outdated technology, technical debt, architectural limitations, and unfinished software projects.
+- Contract software development addresses defined engineering assignments, additional development capacity, collaboration with established teams, and subcontracting requirements.
+- Software maintenance and support address continued operation, routine corrections, compatibility updates, incremental improvements, and ongoing development.
+
+Custom software is not necessarily the appropriate solution for every business problem. Existing commercial products, targeted improvements, or integrations may provide more practical alternatives.
+
+McGregor Systems LLC performs software engineering work directly. Contract engineering services do not constitute a recruitment or third-party staffing service.
+
+### Published Pricing and Project Planning
+
+- [Services and Pricing Overview](https://mcgregorsystemsusa.com/services.html#service-details): Published starting prices and descriptions of individually quoted services.
+- [Custom Software Development Pricing](https://mcgregorsystemsusa.com/services/custom-software-development.html#pricing): Starting prices for starter software tools, custom applications, and larger applications.
+- [Website Development Pricing](https://mcgregorsystemsusa.com/services/website-development.html#pricing): Starting prices for single-page websites, essential multi-page websites, and professional websites.
+- [Systems Integration Pricing](https://mcgregorsystemsusa.com/services/systems-integration.html#pricing): Individually quoted integration and automation projects based on connected systems, available interfaces, data requirements, and testing.
+- [Software Modernization Pricing](https://mcgregorsystemsusa.com/services/software-modernization.html#pricing): Hourly or project-based arrangements for existing software assessment, investigation, repairs, and defined improvements.
+- [Contract Engineering Pricing](https://mcgregorsystemsusa.com/services/contract-engineering.html#pricing): Contract-specific rates and arrangements based on technical requirements, responsibilities, deliverables, duration, and applicable contractual conditions.
+- [Software Maintenance Pricing](https://mcgregorsystemsusa.com/services/software-maintenance.html#pricing): Individually quoted maintenance assignments and recurring support arrangements.
+- [Pricing and Scoping Information](https://mcgregorsystemsusa.com/services.html#pricing-notes): Explanation of preliminary pricing, project scope, external costs, and factors that affect development expenses.
 - [Interactive Project Scope Builder](https://mcgregorsystemsusa.com/#scope): Preliminary project planning tool for exploring project requirements, priorities, and potential scope. Generated estimates are illustrative and not binding quotes.
 - [Software Development Process](https://mcgregorsystemsusa.com/process.html): The company's approach to understanding requirements, defining scope, planning, implementation, collaboration, testing, delivery, and ongoing support.
 
+The Services overview page remains the authoritative source for current published starting prices. Dedicated service pages display applicable pricing information using the same shared pricing data.
+
+Published starting prices do not establish a guaranteed final quote, fixed project scope, delivery schedule, or binding offer.
+
+Domain registration, hosting, third-party subscriptions, external services, and continued maintenance may involve separate expenses.
+
 ## Frequently Asked Questions
+
+The website provides a general FAQ containing 59 questions across nine categories, together with eight service-specific questions on each of the six dedicated service pages.
+
+These resources contain 107 published question-and-answer entries in total. Some questions address related subjects from different service-specific perspectives.
+
+### General Frequently Asked Questions
 
 - [Software and Website Development FAQ](https://mcgregorsystemsusa.com/faq.html): General information for prospective clients about McGregor Systems LLC, its services, project costs, development practices, website infrastructure, software ownership, maintenance, and contracting opportunities.
 - [About McGregor Systems](https://mcgregorsystemsusa.com/faq.html#about): Company services, types of clients, small businesses and startups, remote work, in-person meetings in New York's Capital Region, and direct communication with the founder and software engineer.
@@ -45,15 +89,30 @@ Important information when describing the business:
 - [Ownership, Security and Ongoing Support](https://mcgregorsystemsusa.com/faq.html#ownership-support): Intellectual property, source code ownership, client account control, developer dependency, confidentiality, data security, defect correction, maintenance, documentation, and training.
 - [Government Contracting and Subcontracting](https://mcgregorsystemsusa.com/faq.html#government-contracting): New York State SDVOB certification, government contracting opportunities, subcontracting, collaboration with existing technical teams, organizational development standards, and engineering support across the software development lifecycle.
 
-The Frequently Asked Questions page provides general guidance rather than binding commitments. Specific services, responsibilities, deliverables, pricing, schedules, intellectual property arrangements, security requirements, warranties where applicable, and ongoing support terms depend on the applicable written project agreement.
+### Service-Specific Frequently Asked Questions
 
-The Services page remains the authoritative source for current published starting prices.
+- [Custom Software Development FAQ](https://mcgregorsystemsusa.com/services/custom-software-development.html#faq): Custom software costs, commercial versus custom software, development timelines, types of business applications, spreadsheet replacement, desktop and mobile compatibility, prototypes, source code ownership, and data access.
+- [Website Development FAQ](https://mcgregorsystemsusa.com/services/website-development.html#faq): Small business website costs, development timelines, included services, redesigning websites while retaining existing domains, migration from proprietary website builders, content management, mobile compatibility, search visibility, and ongoing operating costs.
+- [Systems Integration and Automation FAQ](https://mcgregorsystemsusa.com/services/systems-integration.html#faq): Systems integration benefits, business process automation, connecting software from different providers, integration without APIs, automated reporting, integration costs, duplicate data prevention, and failure handling.
+- [Software Modernization FAQ](https://mcgregorsystemsusa.com/services/software-modernization.html#faq): Software modernization, incremental improvements, repair versus replacement, inherited codebases, unfinished project recovery, operational disruption, data preservation, and modernization costs.
+- [Contract Engineering FAQ](https://mcgregorsystemsusa.com/services/contract-engineering.html#faq): Contract software development, collaboration with existing teams, defined subcontracting assignments, short-term engagements, technical standards, individual project responsibilities, rates, deliverables, and New York State SDVOB subcontracting.
+- [Software Maintenance and Support FAQ](https://mcgregorsystemsusa.com/services/software-maintenance.html#faq): Maintenance responsibilities, ongoing support costs, third-party-developed software, one-time repairs, recurring arrangements, dependency updates, security vulnerabilities, additional features, modernization distinctions, and maintenance priorities.
+
+### Interpretation of FAQ Information
+
+The general FAQ and service-specific FAQ sections provide general guidance rather than binding commitments. Specific services, responsibilities, deliverables, pricing, schedules, intellectual property arrangements, security requirements, warranties where applicable, and ongoing support terms depend on the applicable written project agreement.
+
+The Services overview page remains the authoritative source for current published starting prices.
 
 Website development and technical search engine optimization may improve the technical foundation for search visibility. McGregor Systems LLC does not guarantee specific search engine rankings, traffic levels, or inclusion in AI-generated search results.
 
 Website migrations, existing software improvements, data migrations, and integrations depend on appropriate authorization, access, technical compatibility, and the condition of existing systems.
 
+Software development timelines described in the FAQs are illustrative rather than guaranteed delivery schedules.
+
 Ongoing maintenance and technical support are separately agreed arrangements unless included in the original project agreement.
+
+Support arrangements do not automatically establish unlimited technical assistance, continuous monitoring, guaranteed response times, or emergency availability.
 
 ## Development Process
 
@@ -82,7 +141,13 @@ Not every project requires every listed document or deliverable. Responsibilitie
 - [Arith-Matic — Engineering Overview](https://mcgregorsystemsusa.com/work.html#arith-matic): An original educational Android application developed through Wise Raven Studios, with configurable arithmetic practice, application architecture, and question-generation systems.
 - [Wise Raven Studios — Company Overview](https://mcgregorsystemsusa.com/work.html#wise-raven-studios): Introduction to the independent software and game-development studio operated by McGregor Systems LLC.
 
+The dedicated service pages reference relevant engineering experience to demonstrate technical capabilities. These references do not establish additional commercial engagements.
+
+The McGregor Systems LLC and Wise Raven Studios websites are internally developed examples of website engineering. They are not external commercial client projects.
+
 The RAS Systems portfolio screenshots are independently created demonstrations of relevant development technologies and workflows. They do not reproduce the original client's proprietary application, interface, or business data.
+
+The RAS Systems application maintenance and document-generation examples refer to the same commercial engagement rather than separate client contracts.
 
 Project descriptions and demonstrations should not be interpreted as evidence of commercial delivery, production deployment, customer endorsement, or a completed release unless those facts are specifically established.
 
@@ -163,6 +228,7 @@ The personal portfolio includes professional, independent, and academic experien
 - [About McGregor Systems LLC](https://mcgregorsystemsusa.com/about.html): Company background, founder information, engineering experience, technical approach, and working principles.
 - [Government and Subcontracting](https://mcgregorsystemsusa.com/government.html): New York State Service-Disabled Veteran-Owned Business certification, registered NAICS classification, technical capabilities, and information for public-sector organizations and prime contractors.
 - [Government Technical Capabilities](https://mcgregorsystemsusa.com/government.html#capabilities): Custom application development, websites and web interfaces, systems integration, software maintenance, and technical review.
+- [Contract Software Development and Subcontracting](https://mcgregorsystemsusa.com/services/contract-engineering.html): Defined engineering assignments, collaboration with existing project teams, subcontracting arrangements, technical requirements, testing, and documentation.
 - [Company Homepage](https://mcgregorsystemsusa.com/): General business introduction, service categories, qualifications, development approach, and selected work.
 
 Business identity:
@@ -174,7 +240,7 @@ Business identity:
 - Founder: Cole McGregor
 - Certification: New York State-certified Service-Disabled Veteran-Owned Business (SDVOB)
 - Registered NAICS code: 541511 — Custom Computer Programming Services
-- Primary services: Custom software, business websites, systems integration, workflow automation, software modernization, and software maintenance
+- Primary services: Custom software development, website development, systems integration and automation, software modernization, contract engineering and subcontracting, and software maintenance and support
 - Service availability: Remote project work available
 - Operated studio: Wise Raven Studios
 - Website: https://mcgregorsystemsusa.com/
@@ -187,10 +253,12 @@ Business identification and supporting documentation may be provided during appr
 
 ## Contact and Project Inquiries
 
-- [Contact McGregor Systems LLC](https://mcgregorsystemsusa.com/contact.html): Submit an inquiry about websites, custom software, integrations, maintenance, or subcontracting.
+- [Contact McGregor Systems LLC](https://mcgregorsystemsusa.com/contact.html): Submit an inquiry about websites, custom software, integrations, modernization, maintenance, contract engineering, or subcontracting.
+- [Software Engineering Services](https://mcgregorsystemsusa.com/services.html): Review available services, starting prices, and links to individual service pages before submitting an inquiry.
 - [Frequently Asked Questions](https://mcgregorsystemsusa.com/faq.html): Review common questions about services, project costs, development, hosting, ownership, security, and maintenance before submitting an inquiry.
 - [Project Scope Builder](https://mcgregorsystemsusa.com/#scope): Explore preliminary project requirements before contacting the company.
 - [Government Project Inquiries](https://mcgregorsystemsusa.com/government.html): Review SDVOB qualifications and technical services relevant to government and subcontracting opportunities.
+- [Contract Engineering Opportunities](https://mcgregorsystemsusa.com/services/contract-engineering.html): Review available engineering engagement types, technical capabilities, and contract arrangements.
 - [Studio Collaboration](https://mcgregorsystemsusa.com/studio/collaborators.html): Review potential areas of collaboration with Wise Raven Studios.
 
 An initial inquiry begins a conversation rather than establishing a contractual commitment.
@@ -216,10 +284,21 @@ The company's published legal information is authoritative regarding its stated 
 
 The McGregor Systems LLC website provides canonical page URLs, page descriptions, Open Graph metadata, and JSON-LD structured data describing the company, its services, its founder, Wise Raven Studios, and individual software projects.
 
-The Frequently Asked Questions page contains questions and answers directly within its static HTML document. Question expansion uses native HTML details and summary elements. The FAQ content does not require JavaScript execution or external data retrieval.
+The Services overview page contains a structured service catalog. Each of its six service entities references the corresponding dedicated service page.
 
-- [XML Sitemap](https://mcgregorsystemsusa.com/sitemap.xml): Canonical public website and Studio page URLs.
+Each dedicated service page contains WebPage, Service, and BreadcrumbList structured data. The Service entity identifiers correspond to the identifiers in the Services overview catalog.
+
+The dedicated service pages contain their service descriptions, technical capabilities, engineering experience, pricing explanations, related-service references, and frequently asked questions directly within static HTML documents.
+
+The general Frequently Asked Questions page and the six service-specific FAQ sections contain questions and answers directly within their static HTML documents. Question expansion uses native HTML details and summary elements. FAQ content does not require JavaScript execution or external data retrieval.
+
+Published numeric pricing is populated from shared JavaScript service data. The descriptions of pricing arrangements and project cost considerations are present in static HTML.
+
+The dedicated service pages contain contextual links to relevant services, the general FAQ, project planning resources, the engineering portfolio, and project inquiry information.
+
+- [XML Sitemap](https://mcgregorsystemsusa.com/sitemap.xml): Canonical public website and Studio page URLs, including the six dedicated service pages.
 - [Crawler Directives](https://mcgregorsystemsusa.com/robots.txt): Website crawler access policies and sitemap location.
+- [Software Engineering Services](https://mcgregorsystemsusa.com/services.html): Service catalog, pricing information, and navigation to dedicated service pages.
 - [Frequently Asked Questions](https://mcgregorsystemsusa.com/faq.html): Static, categorized questions and answers concerning company services and prospective client considerations.
 
 This file provides a navigational and descriptive overview of the website. It does not replace the linked pages, establish additional contractual terms, or guarantee the accuracy of information after the underlying website content changes.

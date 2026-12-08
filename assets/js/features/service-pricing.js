@@ -1,4 +1,3 @@
-
 /**
  * Display published prices from the shared service data.
  * This module does not define or store price amounts.
@@ -9,6 +8,17 @@ import {
     SERVICE_PRICES,
     formatPrice
 } from "../data/services.js";
+
+/**
+ * Resolve the website root relative to this module.
+ * This supports pages at different directory depths.
+ */
+const SITE_ROOT = new URL("../../../", import.meta.url);
+
+const PRICING_TERMS_URL = new URL(
+    "legal.html#terms",
+    SITE_ROOT
+).href;
 
 const PRICING_NOTICE =
     "Preliminary pricing only. Final pricing depends on project scope and written agreement.";
@@ -34,7 +44,7 @@ function addPricingNotice(element) {
     notice.append(document.createTextNode(`${PRICING_NOTICE} `));
 
     const link = document.createElement("a");
-    link.href = new URL("legal.html#terms", document.baseURI).href;
+    link.href = PRICING_TERMS_URL;
     link.textContent = "Pricing terms";
     link.style.textDecoration = "underline";
     link.style.textUnderlineOffset = "2px";

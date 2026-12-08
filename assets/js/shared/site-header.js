@@ -4,7 +4,12 @@
  */
 
 const navigationItems = [
-    { label: "Services", path: "services.html", page: "services.html" },
+    {
+        label: "Services",
+        path: "services.html",
+        page: "services.html",
+        section: "services/"
+    },
     { label: "Scope builder", path: "index.html#scope" },
     { label: "Work", path: "work.html", page: "work.html" },
     { label: "Process", path: "process.html", page: "process.html" },
@@ -24,12 +29,28 @@ export function renderSiteHeader(siteRoot) {
     const currentPath = window.location.pathname;
     const companyLogo = resolve("assets/images/branding/LogoMcGregorSystems.png");
 
-    const links = navigationItems.map(({ label, path, page }) => {
-        const isCurrentPage = page &&
-            new URL(page, siteRoot).pathname === currentPath;
-        const currentAttribute = isCurrentPage ? ' aria-current="page"' : "";
+    const links = navigationItems.map(({ label, path, page, section }) => {
+        const isCurrentPage = Boolean(
+            page &&
+            new URL(page, siteRoot).pathname === currentPath
+        );
 
-        return `<a href="${resolve(path)}"${currentAttribute}>${label}</a>`;
+        const isCurrentSection = Boolean(
+            section &&
+            currentPath.startsWith(
+                new URL(section, siteRoot).pathname
+            )
+        );
+
+        let currentAttribute = "";
+
+        if (isCurrentPage) {
+            currentAttribute = ' aria-current="page"';
+        } else if (isCurrentSection) {
+            currentAttribute = ' aria-current="location"';
+        }
+
+        return `<a href="${resolve(path)}" tabindex="0"${currentAttribute}>${label}</a>`;
     }).join("");
 
     const template = document.createElement("template");
@@ -48,7 +69,11 @@ export function renderSiteHeader(siteRoot) {
 
         <header class="nav" id="navbar">
             <div class="shell">
-                <a class="brand" href="${resolve("index.html")}">
+                <a
+                    class="brand"
+                    href="${resolve("index.html")}"
+                    tabindex="0"
+                >
                     <span class="brand-mark">
                         <img src="${companyLogo}" alt="McGregor Systems LLC Logo">
                     </span>
@@ -62,7 +87,11 @@ export function renderSiteHeader(siteRoot) {
                     ${links}
                 </nav>
 
-                <a class="btn btn-dark site-header-cta" href="${resolve("contact.html")}">
+                <a
+                    class="btn btn-dark site-header-cta"
+                    href="${resolve("contact.html")}"
+                    tabindex="0"
+                >
                     Discuss a project <span aria-hidden="true">↗</span>
                 </a>
 

@@ -1,4 +1,3 @@
-
 /**
  * Shared technology marquee.
  *
@@ -134,9 +133,9 @@ function createTechnologyItem(technology, isDuplicate = false) {
         `${technology.name} documentation (opens in a new tab)`
     );
 
-    if (isDuplicate) {
-        link.tabIndex = -1;
-    }
+    // Include original links in sequential keyboard navigation.
+    // Exclude duplicate links used for continuous scrolling.
+    link.tabIndex = isDuplicate ? -1 : 0;
 
     const image = document.createElement("img");
 
