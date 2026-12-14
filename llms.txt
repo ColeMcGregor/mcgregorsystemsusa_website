@@ -245,7 +245,9 @@ Business identity:
 - Operated studio: Wise Raven Studios
 - Website: https://mcgregorsystemsusa.com/
 - Studio website: https://mcgregorsystemsusa.com/studio/
-- Contact: mcgregorsystemsllc@gmail.com
+- Business email: mcgregorsystemsllc@gmail.com
+- Business telephone: +1 (518) 217-5679
+- Contact page: https://mcgregorsystemsusa.com/contact.html
 
 The registered NAICS classification identifies the company's business activity. It should not be interpreted as proof of additional certifications, government contract awards, or specific procurement eligibility.
 
@@ -253,7 +255,20 @@ Business identification and supporting documentation may be provided during appr
 
 ## Contact and Project Inquiries
 
-- [Contact McGregor Systems LLC](https://mcgregorsystemsusa.com/contact.html): Submit an inquiry about websites, custom software, integrations, modernization, maintenance, contract engineering, or subcontracting.
+McGregor Systems LLC accepts business and project inquiries directly by telephone, email, or through the project inquiry form on its website.
+
+Business contact information:
+
+- Telephone: +1 (518) 217-5679
+- Email: mcgregorsystemsllc@gmail.com
+- Location: Albany, New York, United States
+- Project inquiry form: https://mcgregorsystemsusa.com/contact.html
+
+The telephone number is the company's designated business contact number for prospective clients, existing clients, government purchasers, prime contractors, and other business-related inquiries.
+
+The availability of a business telephone number does not establish continuous availability, guaranteed response times, or emergency technical support.
+
+- [Contact McGregor Systems LLC](https://mcgregorsystemsusa.com/contact.html): Find business telephone and email contact information or submit an inquiry about websites, custom software, integrations, modernization, maintenance, contract engineering, or subcontracting.
 - [Software Engineering Services](https://mcgregorsystemsusa.com/services.html): Review available services, starting prices, and links to individual service pages before submitting an inquiry.
 - [Frequently Asked Questions](https://mcgregorsystemsusa.com/faq.html): Review common questions about services, project costs, development, hosting, ownership, security, and maintenance before submitting an inquiry.
 - [Project Scope Builder](https://mcgregorsystemsusa.com/#scope): Explore preliminary project requirements before contacting the company.
@@ -276,13 +291,21 @@ For employment inquiries, personal professional networking, or collaboration wit
 - [Website Terms](https://mcgregorsystemsusa.com/legal.html#terms): Website information, project estimates, pricing considerations, and agreement-related notices.
 - [Credits and Attribution](https://mcgregorsystemsusa.com/legal.html#credits): Technology assets, ownership, attribution, and licensing information.
 
-Website inquiries are submitted through Formspree. Visitors should not include passwords, access credentials, private customer records, financial information, or other sensitive information in initial inquiries.
+Inquiries submitted through the website contact form are processed through Formspree. Direct telephone and email correspondence are separate contact methods.
+
+Visitors should not include passwords, access credentials, private customer records, financial information, or other sensitive information in initial inquiries. Appropriate methods for sharing sensitive information may be arranged when required.
 
 The company's published legal information is authoritative regarding its stated website policies.
 
 ## Website and Machine-Readable Information
 
 The McGregor Systems LLC website provides canonical page URLs, page descriptions, Open Graph metadata, and JSON-LD structured data describing the company, its services, its founder, Wise Raven Studios, and individual software projects.
+
+The homepage contains Organization and ContactPoint structured data identifying the company and its published business email and telephone number.
+
+The contact page contains ContactPage and ContactPoint structured data identifying the company's published contact information.
+
+The business telephone number is presented in human-readable format on the contact page and shared business footer. Telephone links and structured data use international telephone formatting.
 
 The Services overview page contains a structured service catalog. Each of its six service entities references the corresponding dedicated service page.
 
@@ -300,6 +323,7 @@ The dedicated service pages contain contextual links to relevant services, the g
 - [Crawler Directives](https://mcgregorsystemsusa.com/robots.txt): Website crawler access policies and sitemap location.
 - [Software Engineering Services](https://mcgregorsystemsusa.com/services.html): Service catalog, pricing information, and navigation to dedicated service pages.
 - [Frequently Asked Questions](https://mcgregorsystemsusa.com/faq.html): Static, categorized questions and answers concerning company services and prospective client considerations.
+- [Business Contact Information](https://mcgregorsystemsusa.com/contact.html): Published business telephone number, email address, location, and project inquiry form.
 
 This file provides a navigational and descriptive overview of the website. It does not replace the linked pages, establish additional contractual terms, or guarantee the accuracy of information after the underlying website content changes.
 

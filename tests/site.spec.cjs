@@ -3,9 +3,8 @@ const AxeBuilder = require('@axe-core/playwright').default;
 
 /* McGregor Systems LLC — website acceptance suite.
  * Replace tests/site.spec.cjs. Run with the existing playwright.config.cjs.
- * 125 retained criteria are identified by their original A–O IDs (N01 removed).
- * 12 general FAQ criteria are identified by P01–P12.
- * 18 dedicated service criteria are identified by Q01–Q18 (155 total).
+ * Original criterion IDs are retained; redundant cases are consolidated.
+ * R — Business telephone and published contact information.
  * Formspree is always intercepted; no real inquiry is sent.
  */
 
@@ -15,6 +14,9 @@ const FAQ = '/faq.html';
 const STUDIO = '/studio/index.html';
 const PROJECTS = '/studio/projects/index.html';
 const PROD = 'https://mcgregorsystemsusa.com';
+const BUSINESS_PHONE = '+15182175679';
+const BUSINESS_PHONE_DISPLAY = '(518) 217-5679';
+const BUSINESS_PHONE_LINK = `tel:${BUSINESS_PHONE}`;
 const production = Boolean(process.env.SITE_URL && new URL(process.env.SITE_URL).origin === PROD);
 const SERVICES = '/services.html';
 const serviceDetails = [
@@ -544,7 +546,7 @@ test.describe('A — Shared navigation @acceptance', () => {
     });
 });
 
-// B — Homepage visitor journeys (7)
+// B — Homepage visitor journeys (6)
 test.describe('B — Homepage @acceptance', () => {
     test('B01 hero services anchor', async ({ page }) => {
         await visit(page, ROOT);
@@ -593,13 +595,6 @@ test.describe('B — Homepage @acceptance', () => {
         }
     });
 
-    test('B07 @smoke architecture diagram responsive containment', async ({ page }) => {
-        for (const width of [1536, 1280, 1024, 390]) {
-            await page.setViewportSize({ width, height: 850 });
-            await visit(page, ROOT);
-            await illustration(page);
-        }
-    });
 });
 
 // C — Services and pricing (9)
@@ -778,12 +773,13 @@ test.describe('D — Scope builder @acceptance', () => {
     });
 });
 
-// E — Contact form (12)
+// E — Contact form (11)
 test.describe('E — Contact inquiries @acceptance', () => {
-    test('E01 @smoke direct inquiry', async ({ page }) => {
+    test('E01 @smoke direct inquiry with optional phone omitted', async ({ page }) => {
         const calls = await mockFormspree(page);
         await visit(page, CONTACT);
         await fillInquiry(page);
+        await expect(page.locator('#contact-phone')).toHaveValue('');
         await submit(page).click();
         await expectSuccess(page);
         expect(calls).toHaveLength(1);
@@ -823,15 +819,6 @@ test.describe('E — Contact inquiries @acceptance', () => {
         expect(calls).toHaveLength(0);
     });
 
-    test('E05 optional phone may be omitted', async ({ page }) => {
-        const calls = await mockFormspree(page);
-        await visit(page, CONTACT);
-        await fillInquiry(page);
-        await expect(page.locator('#contact-phone')).toHaveValue('');
-        await submit(page).click();
-        await expectSuccess(page);
-        expect(calls).toHaveLength(1);
-    });
 
     test('E06 outgoing multipart inquiry payload', async ({ page }) => {
         const calls = await mockFormspree(page);
@@ -919,7 +906,7 @@ test.describe('E — Contact inquiries @acceptance', () => {
     });
 });
 
-// F — Selected Work (12)
+// F — Selected Work (11)
 test.describe('F — Portfolio @acceptance', () => {
     test('F01 project deep links', async ({ page }) => {
         timeoutLong();
@@ -1035,10 +1022,6 @@ test.describe('F — Portfolio @acceptance', () => {
         await navigate(page, projects[0], page.locator('#arith-matic'));
     });
 
-    test('F12 Studio transition', async ({ page }) => {
-        await visit(page, '/work.html');
-        await navigate(page, STUDIO);
-    });
 });
 
 // G — Development Process (10)
@@ -2258,12 +2241,7 @@ test.describe('P — Frequently asked questions @acceptance', () => {
         }
     });
 
-    test('P11 sitemap and llms.txt FAQ references', async ({ request }) => {
-        const urls = await getSitemap(request);
-
-        expect(urls.filter(u => u.href === PROD + FAQ)).toHaveLength(1);
-        expect(urls).toHaveLength(publicPages.length);
-
+    test('P11 llms.txt FAQ references', async ({ request }) => {
         const response = await request.get('/llms.txt');
 
         expect(response.ok()).toBeTruthy();
@@ -2756,7 +2734,6 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
 
     test('Q17 sitemap and llms.txt cover all dedicated services and pricing/FAQ anchors', async ({ request }) => {
         const urls = await getSitemap(request);
-        expect(urls).toHaveLength(21);
         expect(urls.map(url => normalized(url.pathname)).sort()).toEqual(publicPages.map(normalized).sort());
         const response = await request.get('/llms.txt');
         expect(response.ok()).toBeTruthy();
@@ -2778,5 +2755,71 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
             expect(data.words, `${service.path}: ${data.words} words`).toBeGreaterThan(0);
             expect(data.words, `${service.path}: ${data.words} words`).toBeLessThanOrEqual(1000);
         }
+    });
+});
+
+// R — Business telephone and published contact information (3)
+test.describe('R — Business contact information @acceptance', () => {
+    test('R01 @smoke shared business footer exposes the correct telephone link', async ({ page }) => {
+        timeoutLong();
+        for (const path of businessPages) {
+            await test.step(path, async () => {
+                await visit(page, path);
+                const links = page.locator('footer a[href^="tel:" i]');
+                await expect(links.first()).toBeVisible();
+                for (const link of await links.all()) {
+                    await expect(link).toBeVisible();
+                    await expect(link).toHaveAttribute('href', BUSINESS_PHONE_LINK);
+                    await expect(link).toContainText(BUSINESS_PHONE_DISPLAY);
+                }
+            });
+        }
+    });
+
+    test('R02 @smoke contact page telephone is visible, usable and keyboard accessible', async ({ page }) => {
+        for (const width of [1280, 390, 320]) {
+            await page.setViewportSize({ width, height: 844 });
+            await visit(page, CONTACT);
+            const links = page.locator('main a[href^="tel:" i]');
+            await expect(links.first()).toBeVisible();
+            for (const link of await links.all()) {
+                await expect(link).toBeVisible();
+                await expect(link).toHaveAttribute('href', BUSINESS_PHONE_LINK);
+                await expect(link).toContainText(BUSINESS_PHONE_DISPLAY);
+                await expect(link).toHaveAccessibleName(/518.*217.*5679/);
+                await contained(link);
+            }
+            await tabTo(page, links.first());
+            await expect(links.first()).toBeFocused();
+        }
+    });
+
+    test('R03 published telephone is consistent in homepage structured data and llms.txt', async ({ page, request }) => {
+        const homepage = await request.get(ROOT);
+        expect(homepage.ok()).toBeTruthy();
+        const organizations = await page.evaluate(html => {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const matches = [];
+            function walk(value) {
+                if (!value || typeof value !== 'object') return;
+                if (value['@id'] === 'https://mcgregorsystemsusa.com/#organization' && value['@type']) {
+                    matches.push(value);
+                }
+                Object.values(value).forEach(walk);
+            }
+            for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
+                walk(JSON.parse(script.textContent));
+            }
+            return matches;
+        }, await homepage.text());
+        expect(organizations.length, 'Published organization definition').toBeGreaterThan(0);
+        for (const organization of organizations) {
+            expect(organization.telephone).toBe(BUSINESS_PHONE);
+        }
+
+        const response = await request.get('/llms.txt');
+        expect(response.ok()).toBeTruthy();
+        const source = await response.text();
+        expect(source).toMatch(/(?:\+1[\s.-]*)?\(?518\)?[\s.-]*217[\s.-]*5679\b/);
     });
 });

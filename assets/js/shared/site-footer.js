@@ -79,6 +79,11 @@ export function renderSiteFooter(siteRoot) {
                                 mcgregorsystemsllc@gmail.com
                             </a>
                         </p>
+                        <p>
+                            <a href="tel:+15182175679">
+                                (518) 217-5679
+                            </a>
+                        </p>
                     </div>
 
                     <div class="footer-column footer-column--certification">
