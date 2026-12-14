@@ -1,4 +1,3 @@
-
 /**
  * Shared entry point for all pages.
  * Each feature checks for the element it needs before it starts.
@@ -6,7 +5,7 @@
 
 import { renderSiteHeader } from "./shared/site-header.js";
 import { renderSiteFooter } from "./shared/site-footer.js";
-import { initializeMobileNavigation } from "./shared/mobile-navigation.js";
+import { initializeNavigation } from "./shared/navigation.js";
 import { initializeScopeBuilder } from "./features/scope-builder.js";
 import { initializeHeroShowcase } from "./features/hero-showcase.js";
 import { initializeServiceVisuals } from "./features/service-visuals.js";
@@ -21,7 +20,7 @@ function initializeSite() {
     renderSiteFooter(siteRoot);
 
     if (navigation) {
-        initializeMobileNavigation(navigation);
+        initializeNavigation(navigation);
     }
 
     initializeHeroShowcase();

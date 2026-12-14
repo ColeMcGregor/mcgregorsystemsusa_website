@@ -8,7 +8,33 @@ const navigationItems = [
         label: "Services",
         path: "services.html",
         page: "services.html",
-        section: "services/"
+        section: "services/",
+        children: [
+            {
+                label: "Custom software development",
+                path: "services/custom-software-development.html"
+            },
+            {
+                label: "Website development",
+                path: "services/website-development.html"
+            },
+            {
+                label: "Systems integration",
+                path: "services/systems-integration.html"
+            },
+            {
+                label: "Software modernization",
+                path: "services/software-modernization.html"
+            },
+            {
+                label: "Contract engineering",
+                path: "services/contract-engineering.html"
+            },
+            {
+                label: "Software maintenance",
+                path: "services/software-maintenance.html"
+            }
+        ]
     },
     { label: "Scope builder", path: "index.html#scope" },
     { label: "Work", path: "work.html", page: "work.html" },
@@ -29,7 +55,7 @@ export function renderSiteHeader(siteRoot) {
     const currentPath = window.location.pathname;
     const companyLogo = resolve("assets/images/branding/LogoMcGregorSystems.png");
 
-    const links = navigationItems.map(({ label, path, page, section }) => {
+    const links = navigationItems.map(({ label, path, page, section, children }) => {
         const isCurrentPage = Boolean(
             page &&
             new URL(page, siteRoot).pathname === currentPath
@@ -50,7 +76,45 @@ export function renderSiteHeader(siteRoot) {
             currentAttribute = ' aria-current="location"';
         }
 
-        return `<a href="${resolve(path)}" tabindex="0"${currentAttribute}>${label}</a>`;
+        if (!children?.length) {
+            return `<a href="${resolve(path)}" tabindex="0"${currentAttribute}>${label}</a>`;
+        }
+
+        const dropdownLinks = children.map(child => {
+            const isCurrentService =
+                new URL(child.path, siteRoot).pathname === currentPath;
+
+            return `
+                <a
+                    href="${resolve(child.path)}"
+                    ${isCurrentService ? 'aria-current="page"' : ""}
+                >
+                    ${child.label}
+                </a>
+            `;
+        }).join("");
+
+        return `
+            <div class="nav-dropdown">
+                <a
+                    class="nav-dropdown-trigger"
+                    href="${resolve(path)}"
+                    tabindex="0"
+                    ${currentAttribute}
+                >
+                    ${label}
+                </a>
+
+                <div
+                    class="nav-dropdown-menu"
+                    role="group"
+                    aria-label="${label}"
+                    hidden
+                >
+                    ${dropdownLinks}
+                </div>
+            </div>
+        `;
     }).join("");
 
     const template = document.createElement("template");

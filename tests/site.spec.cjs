@@ -5,6 +5,7 @@ const AxeBuilder = require('@axe-core/playwright').default;
  * Replace tests/site.spec.cjs. Run with the existing playwright.config.cjs.
  * Original criterion IDs are retained; redundant cases are consolidated.
  * R — Business telephone and published contact information.
+ * A09–A12 — Desktop service dropdown and responsive navigation.
  * Formspree is always intercepted; no real inquiry is sent.
  */
 
@@ -34,6 +35,10 @@ const businessPages = pages.filter(x => !x.startsWith('/studio/'));
 const projects = ['arithmatic', 'skydiver', 'minotaur'].map(x => `/studio/projects/${x}.html`);
 const menu = [['Services', '/services.html'], ['Scope builder', ROOT + '#scope'], ['Work', '/work.html'], ['Process', '/process.html'], ['Government', '/government.html'], ['About', '/about.html'], ['FAQ', FAQ]];
 const serviceLinks = serviceDetails.map(({ label, path }) => [label, path]);
+const dropdownLabels = ['Custom software development', 'Website development', 'Systems integration', 'Software modernization', 'Contract engineering', 'Software maintenance'];
+const primaryNavLinks = page => page.locator('#navlinks > a, #navlinks > .nav-dropdown > .nav-dropdown-trigger');
+const servicesTrigger = page => page.locator('#navlinks .nav-dropdown-trigger');
+const servicesDropdown = page => page.locator('#navlinks .nav-dropdown-menu');
 const capabilities = serviceDetails.map(({ id, pricing }) => [id, pricing]);
 const legal = ['privacy', 'terms', 'credits'];
 const prices = { website: [400, 960, 2000], app: [800, 2000, 4800], both: [1200, 2960, 6800] };
@@ -425,7 +430,7 @@ async function getSitemap(request) {
     return [...s.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(m => new URL(m[1].trim()));
 }
 
-// A — Shared navigation and link integrity (8)
+// A — Shared navigation and link integrity (12)
 test.describe('A — Shared navigation @acceptance', () => {
     test('A01 @smoke primary navigation and active page', async ({ page }) => {
         for (const [name, path] of menu) {
@@ -544,6 +549,162 @@ test.describe('A — Shared navigation @acceptance', () => {
         }
         expect(errors).toEqual([]);
     });
+
+    test('A09 @smoke service dropdown hover, persistence and dismissal', async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 844 });
+        await page.mouse.move(1, 1);
+        await visit(page, ROOT);
+        const trigger = servicesTrigger(page);
+        const dropdown = servicesDropdown(page);
+        const links = dropdown.locator('a');
+        await expect(trigger).toHaveText('Services');
+        await expect(trigger).toHaveAttribute('href', new URL(SERVICES, page.url()).href);
+        await expect(dropdown).toBeHidden();
+        const before = await primaryNavLinks(page).evaluateAll(nodes => nodes.map(node => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return [x, y, width, height];
+        }));
+
+        await trigger.hover();
+        await expect(dropdown).toBeVisible();
+        await expect(links).toHaveText(dropdownLabels);
+        const after = await primaryNavLinks(page).evaluateAll(nodes => nodes.map(node => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return [x, y, width, height];
+        }));
+        expect(after, 'Opening the dropdown must not shift the primary navigation').toEqual(before);
+        await expect.poll(() => normalized(new URL(page.url()).pathname)).toBe(normalized(ROOT));
+
+        // Travel vertically into the dropdown before moving across its entries.
+        const triggerBox = await trigger.boundingBox();
+        const firstBox = await links.first().boundingBox();
+        expect(firstBox).not.toBeNull();
+        await page.mouse.move(triggerBox.x + triggerBox.width / 2, firstBox.y + firstBox.height / 2, { steps: 10 });
+        await expect(dropdown).toBeVisible();
+        await links.last().hover();
+        await expect(dropdown).toBeVisible();
+        await page.mouse.move(1, 1);
+        await expect(dropdown).toBeHidden();
+
+        await trigger.hover();
+        await expect(dropdown).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dropdown).toBeHidden();
+        await page.mouse.move(triggerBox.x + triggerBox.width / 2 + 1, triggerBox.y + triggerBox.height / 2);
+        await expect(dropdown).toBeHidden();
+        await page.mouse.move(1, 1);
+        await trigger.hover();
+        await expect(dropdown).toBeVisible();
+        await page.mouse.click(1, 1);
+        await expect(dropdown).toBeHidden();
+    });
+
+    test('A10 @smoke all six service dropdown destinations and overview navigation', async ({ page }) => {
+        timeoutLong();
+        await page.setViewportSize({ width: 1280, height: 844 });
+        for (const [index, service] of serviceDetails.entries()) {
+            await test.step(service.slug, async () => {
+                const source = index % 2 === 0 ? ROOT : serviceDetails[index - 1].path;
+                await page.mouse.move(1, 1);
+                await visit(page, source);
+                await servicesTrigger(page).hover();
+                const dropdown = servicesDropdown(page);
+                await expect(dropdown).toBeVisible();
+                const link = dropdown.getByRole('link', { name: dropdownLabels[index], exact: true });
+                await expect(link).toHaveAttribute('href', new URL(service.path, page.url()).href);
+                await dropdown.locator('a').first().hover();
+                await follow(page, link, service.path);
+                await expect(page.locator('main h1')).toBeVisible();
+                await expect(servicesTrigger(page)).toHaveAttribute('aria-current', 'location');
+                await expect(servicesDropdown(page).locator('[aria-current="page"]')).toHaveAttribute('href', new URL(service.path, page.url()).href);
+            });
+        }
+        await servicesTrigger(page).hover();
+        await expect(servicesDropdown(page)).toBeVisible();
+        await follow(page, servicesTrigger(page), SERVICES);
+        await expect(servicesTrigger(page)).toHaveAttribute('aria-current', 'page');
+    });
+
+    test('A11 service dropdown keyboard traversal, dismissal and accessibility', async ({ page }) => {
+        timeoutLong();
+        await page.setViewportSize({ width: 1280, height: 844 });
+        await page.mouse.move(1, 1);
+        await visit(page, ROOT);
+        const trigger = servicesTrigger(page);
+        const dropdown = servicesDropdown(page);
+        const links = dropdown.locator('a');
+        const next = page.locator('#navlinks').getByRole('link', { name: 'Scope builder', exact: true });
+        await expect(dropdown).toBeHidden();
+        await tabTo(page, trigger);
+        await expect(dropdown).toBeVisible();
+        await audit(page);
+        for (const link of await links.all()) {
+            await page.keyboard.press('Tab');
+            await expect(link).toBeFocused();
+            await expect(dropdown).toBeVisible();
+        }
+        await page.keyboard.press('Tab');
+        await expect(next).toBeFocused();
+        await expect(dropdown).toBeHidden();
+        await page.keyboard.press('Shift+Tab');
+        await expect(trigger).toBeFocused();
+        await expect(dropdown).toBeVisible();
+        await page.keyboard.press('Tab');
+        await expect(links.first()).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+        await expect(dropdown).toBeHidden();
+        await page.keyboard.press('Tab');
+        await expect(next).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
+        await expect(trigger).toBeFocused();
+        await expect(dropdown).toBeVisible();
+        await page.keyboard.press('Tab');
+        await expect(links.first()).toBeFocused();
+        await page.keyboard.press('Enter');
+        await destination(page, serviceDetails[0].path);
+    });
+
+    test('A12 service dropdown containment and mobile breakpoint reset', async ({ page }) => {
+        timeoutLong();
+        await page.setViewportSize({ width: 1280, height: 844 });
+        await page.mouse.move(1, 1);
+        await visit(page, ROOT);
+        const trigger = servicesTrigger(page);
+        const dropdown = servicesDropdown(page);
+        for (const width of [1920, 1280, 1100, 980, 901]) {
+            await test.step(`${width}px desktop`, async () => {
+                await page.mouse.move(1, 1);
+                await page.setViewportSize({ width, height: 844 });
+                await trigger.hover();
+                await expect(dropdown).toBeVisible();
+                await contained(dropdown);
+                for (const link of await dropdown.locator('a').all()) {
+                    await expect(link).toBeVisible();
+                    await contained(link);
+                }
+                await noOverflow(page);
+            });
+        }
+        // Resize with the dropdown open; mobile must retain the ordinary Services link.
+        await page.setViewportSize({ width: 900, height: 844 });
+        await expect(dropdown).toBeHidden();
+        await expect(dropdown).toHaveJSProperty('hidden', true);
+        const toggle = page.locator('#mobileMenu');
+        await toggle.click();
+        await trigger.hover();
+        await expect(dropdown).toBeHidden();
+        await expect(primaryNavLinks(page)).toHaveCount(menu.length);
+        await follow(page, trigger, SERVICES);
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(dropdown).toBeHidden();
+        await page.mouse.move(1, 1);
+        await page.setViewportSize({ width: 901, height: 844 });
+        await expect(dropdown).toBeHidden();
+        await trigger.hover();
+        await expect(dropdown).toBeVisible();
+    });
+
 });
 
 // B — Homepage visitor journeys (6)
@@ -1491,14 +1652,14 @@ test.describe('L — Responsive layout @acceptance', () => {
             if (width > 900) {
                 await expect(page.locator('#navlinks')).toBeVisible();
                 await expect(page.locator('#mobileMenu')).toBeHidden();
-                for (const a of await page.locator('#navlinks a').all())
+                for (const a of await primaryNavLinks(page).all())
                     await contained(a);
             }
             else {
                 await expect(page.locator('#mobileMenu')).toBeVisible();
                 await expect(page.locator('#navlinks')).toBeHidden();
                 await page.locator('#mobileMenu').click();
-                for (const a of await page.locator('#navlinks a').all())
+                for (const a of await primaryNavLinks(page).all())
                     await contained(a);
                 await page.locator('#mobileMenu').click();
             }
@@ -2196,7 +2357,7 @@ test.describe('P — Frequently asked questions @acceptance', () => {
             if (width > 900) {
                 await contained(page.locator('.site-header-cta'));
 
-                for (const link of await page.locator('#navlinks a').all())
+                for (const link of await primaryNavLinks(page).all())
                     await contained(link);
             }
 
@@ -2382,10 +2543,14 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
 
     test('Q03 nested shared navigation, footer, branding and active section', async ({ page }) => {
         timeoutLong();
-        await forEachService(page, async () => {
+        await forEachService(page, async service => {
             const nav = page.locator('#navlinks');
-            const active = nav.locator('[aria-current]');
+            const active = nav.locator('[aria-current="location"]');
             await expect(active).toHaveCount(1);
+            const currentService = servicesDropdown(page).locator('[aria-current="page"]');
+            await expect(currentService).toHaveCount(1);
+            await expect(currentService).toHaveAttribute('href', new URL(service.path, page.url()).href);
+            await expect(currentService).toHaveText(dropdownLabels[serviceDetails.indexOf(service)]);
             await expect(active).toHaveText('Services');
             await expect(active).toHaveAttribute('aria-current', 'location');
             await expect(active).toHaveAttribute('href', new URL(SERVICES, page.url()).href);
@@ -2412,7 +2577,8 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
             await toggle.click();
             await expect(toggle).toHaveAttribute('aria-expanded', 'true');
             await expect(nav.locator('[aria-current="location"]')).toHaveText('Services');
-            for (const link of await nav.locator('a').all()) await contained(link);
+            await expect(servicesDropdown(page)).toBeHidden();
+            for (const link of await primaryNavLinks(page).all()) await contained(link);
             await nav.getByRole('link', { name: 'Services', exact: true }).focus();
             await page.keyboard.press('Escape');
             await expect(toggle).toBeFocused();
