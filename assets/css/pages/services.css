@@ -104,6 +104,10 @@
     box-shadow: 0 12px 32px rgba(20, 39, 49, .035);
 }
 
+.services-capability-card--wide {
+    grid-column: 1 / -1;
+}
+
 .services-capability-top {
     display: flex;
     align-items: center;
