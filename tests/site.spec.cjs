@@ -26,7 +26,8 @@ const serviceDetails = [
     { slug: 'systems-integration', id: 'integrations', pricing: 'pricing-integrations', label: 'Integrate systems & automate workflows', keyword: 'systems integration services', faq: 'custom-software' },
     { slug: 'software-modernization', id: 'existing-systems', pricing: 'pricing-existing', label: 'Modernize existing software', keyword: 'software modernization services', faq: 'modernization', hourly: true },
     { slug: 'contract-engineering', id: 'engineering-contracts', pricing: 'pricing-contracts', label: 'Contract engineering & subcontracting', keyword: 'contract software development', faq: 'government-contracting' },
-    { slug: 'software-maintenance', id: 'ongoing-services', pricing: 'pricing-ongoing', label: 'Maintain & extend existing software', keyword: 'software maintenance and support', faq: 'ownership-support' }
+    { slug: 'software-maintenance', id: 'ongoing-services', pricing: 'pricing-ongoing', label: 'Maintain & extend existing software', keyword: 'software maintenance and support', faq: 'ownership-support' },
+    { slug: 'ai-consulting', id: 'ai-consulting', pricing: 'pricing-ai-consulting', label: 'Assess & adopt AI solutions', keyword: 'ai consulting', faq: 'custom-software', businessProblemLayout: true }
 ].map(service => ({ ...service, path: `/services/${service.slug}.html` }));
 const servicePages = serviceDetails.map(service => service.path);
 const pages = [ROOT, SERVICES, ...servicePages, '/work.html', '/process.html', '/government.html', '/about.html', FAQ, CONTACT, '/legal.html', '/404.html', STUDIO, '/studio/collaborators.html', PROJECTS, ...['arithmatic', 'skydiver', 'minotaur'].map(x => `/studio/projects/${x}.html`)];
@@ -35,7 +36,7 @@ const businessPages = pages.filter(x => !x.startsWith('/studio/'));
 const projects = ['arithmatic', 'skydiver', 'minotaur'].map(x => `/studio/projects/${x}.html`);
 const menu = [['Services', '/services.html'], ['Scope builder', ROOT + '#scope'], ['Work', '/work.html'], ['Process', '/process.html'], ['Government', '/government.html'], ['About', '/about.html'], ['FAQ', FAQ]];
 const serviceLinks = serviceDetails.map(({ label, path }) => [label, path]);
-const dropdownLabels = ['Custom software development', 'Website development', 'Systems integration', 'Software modernization', 'Contract engineering', 'Software maintenance'];
+const dropdownLabels = ['Custom software development', 'Website development', 'Systems integration', 'Software modernization', 'Contract engineering', 'Software maintenance', 'AI Consulting & Adoption'];
 const primaryNavLinks = page => page.locator('#navlinks > a, #navlinks > .nav-dropdown > .nav-dropdown-trigger');
 const servicesTrigger = page => page.locator('#navlinks .nav-dropdown-trigger');
 const servicesDropdown = page => page.locator('#navlinks .nav-dropdown-menu');
@@ -599,7 +600,7 @@ test.describe('A — Shared navigation @acceptance', () => {
         await expect(dropdown).toBeHidden();
     });
 
-    test('A10 @smoke all six service dropdown destinations and overview navigation', async ({ page }) => {
+    test('A10 @smoke all seven service dropdown destinations and overview navigation', async ({ page }) => {
         timeoutLong();
         await page.setViewportSize({ width: 1280, height: 844 });
         for (const [index, service] of serviceDetails.entries()) {
@@ -715,11 +716,11 @@ test.describe('B — Homepage @acceptance', () => {
         await anchorClear(page, 'services');
     });
 
-    test('B02 @smoke six service destinations and overview', async ({ page }) => {
+    test('B02 @smoke seven service destinations and overview', async ({ page }) => {
         timeoutLong();
         for (const [label, path] of serviceLinks) {
             await visit(page, ROOT);
-            await expect(page.locator('.home-service-list a')).toHaveCount(6);
+            await expect(page.locator('.home-service-list a')).toHaveCount(serviceDetails.length);
             await follow(page, page.locator('.home-service-list').getByRole('link', { name: label, exact: true }), path);
             await expect(page.locator('main h1')).toBeVisible();
         }
@@ -2475,7 +2476,7 @@ test.describe('P — Frequently asked questions @acceptance', () => {
     });
 });
 
-// Q — Dedicated service pages (18)
+// Q — Dedicated service pages (20)
 // The shared page inventory also extends A08, L01, M01–M04 and O01–O09.
 const serviceQuestions = page => page.locator('#faq details.faq-question');
 const cleanText = value => (value || '').replace(/\s+/g, ' ').trim();
@@ -2522,11 +2523,11 @@ async function serviceSource(page, request, path) {
 }
 
 test.describe('Q — Dedicated service pages @acceptance', () => {
-    test('Q01 @smoke overview cards link to all six dedicated services', async ({ page }) => {
+    test('Q01 @smoke overview cards link to all seven dedicated services', async ({ page }) => {
         timeoutLong();
         for (const service of serviceDetails) {
             await visit(page, SERVICES);
-            await expect(page.locator('.services-capability-card')).toHaveCount(6);
+            await expect(page.locator('.services-capability-card')).toHaveCount(serviceDetails.length);
             await navigate(page, service.path, page.locator(`#${service.id} .services-capability-actions`));
             await expect(page.locator('main h1')).toBeVisible();
         }
@@ -2612,7 +2613,7 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
         }
     });
 
-    test('Q06 all six services are discoverable from FAQ and Government', async ({ page }) => {
+    test('Q06 all services are discoverable from FAQ and existing government offerings remain linked', async ({ page }) => {
         timeoutLong();
         const questions = [
             ['what-is-custom-software', serviceDetails[0]],
@@ -2620,7 +2621,8 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
             ['business-workflow-automation', serviceDetails[2]],
             ['software-from-another-developer', serviceDetails[3]],
             ['government-and-subcontracting-opportunities', serviceDetails[4]],
-            ['ongoing-software-maintenance', serviceDetails[5]]
+            ['ongoing-software-maintenance', serviceDetails[5]],
+            ['business-workflow-automation', serviceDetails[6]]
         ];
         for (const [id, service] of questions) {
             await visit(page, FAQ);
@@ -2628,21 +2630,33 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
             await question.locator('summary').click();
             await navigate(page, service.path, question.locator('.faq-answer'));
         }
-        for (const service of serviceDetails) {
+        for (const service of serviceDetails.filter(service => !service.businessProblemLayout)) {
             await visit(page, '/government.html');
             await navigate(page, service.path, page.locator(service.slug === 'contract-engineering' ? '.government-engagement-copy' : '#capabilities'));
         }
     });
 
-    test('Q07 service page structure and 48 distinct FAQ entries', async ({ page }) => {
+    test('Q07 service page structure and 56 distinct FAQ entries', async ({ page }) => {
         timeoutLong();
         const allQuestions = [];
         await forEachService(page, async service => {
             await expect(page.locator('main h1')).toHaveCount(1);
-            await expect(page.locator('.service-detail-visual svg')).toBeVisible();
-            await expect(page.locator('.service-detail-capability')).toHaveCount(6);
-            await expect(page.locator('.service-detail-work-card')).toHaveCount(2);
-            for (const id of ['capabilities', 'relevant-work', 'pricing', 'faq']) {
+            const sections = ['capabilities', 'pricing', 'faq'];
+            if (service.businessProblemLayout) {
+                await expect(page.locator('.service-ai-step-list article h3')).toHaveText([
+                    'Assessment & Discovery',
+                    'Solution Selection & Planning',
+                    'Implementation & Integration',
+                    'Guidance & Ongoing Support'
+                ]);
+                sections.push('applications', 'approach', 'assessment');
+            } else {
+                await expect(page.locator('.service-detail-visual svg')).toBeVisible();
+                await expect(page.locator('.service-detail-capability')).toHaveCount(6);
+                await expect(page.locator('.service-detail-work-card')).toHaveCount(2);
+                sections.push('relevant-work');
+            }
+            for (const id of sections) {
                 await expect(page.locator('#' + id)).toHaveCount(1);
                 await expect(page.locator('#' + id + ' h2')).toBeVisible();
             }
@@ -2663,7 +2677,7 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
             });
             expect(duplicateIds).toEqual([]);
         });
-        expect(new Set(allQuestions).size).toBe(48);
+        expect(new Set(allQuestions).size).toBe(serviceDetails.length * 8);
     });
 
     test('Q08 every service FAQ expands and collapses independently', async ({ page }) => {
@@ -2734,7 +2748,7 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
                 const response = await page.goto(service.path);
                 expect(response?.ok()).toBeTruthy();
                 await expect(page.locator('main h1')).toBeVisible();
-                await expect(page.locator('.service-detail-capability')).toHaveCount(6);
+                await expect(page.locator(service.businessProblemLayout ? '.service-ai-step-list article' : '.service-detail-capability')).toHaveCount(service.businessProblemLayout ? 4 : 6);
                 await expect(page.locator('#pricing')).toBeVisible();
                 await expect(serviceQuestions(page)).toHaveCount(8);
                 const answers = await page.locator('#faq .faq-answer').allTextContents();
@@ -2806,7 +2820,7 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
                 await expect(hourly).toHaveText('Hourly support: $80/hour');
                 await expect(hourly).toHaveText(published.hourly);
             } else {
-                await expect(page.locator('.service-detail-quote-main h3')).toHaveText(service.slug === 'contract-engineering' ? 'Quoted according to requirements' : 'Quoted case by case');
+                await expect(page.locator('.service-detail-quote-main h3')).toHaveText(service.businessProblemLayout ? 'Assessment & discovery' : service.slug === 'contract-engineering' ? 'Quoted according to requirements' : 'Quoted case by case');
                 await navigate(page, CONTACT, page.locator('#pricing'));
                 await expect(form(page)).toBeVisible();
                 await visit(page, service.path);
@@ -2825,13 +2839,13 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
         test.setTimeout(300000);
         for (const width of [1280, 980, 901, 900, 721, 720, 480, 390, 320]) {
             await page.setViewportSize({ width, height: 844 });
-            await forEachService(page, async () => {
+            await forEachService(page, async service => {
                 await noOverflow(page);
-                await contained(page.locator('.service-detail-visual'));
+                await contained(page.locator(service.businessProblemLayout ? '.service-ai-signal' : '.service-detail-visual'));
                 await serviceQuestions(page).evaluateAll(nodes => nodes.forEach(node => node.open = true));
                 await expect(page.locator('#faq details[open]')).toHaveCount(8);
                 await noOverflow(page);
-                for (const selector of ['.service-detail-capability', '.service-detail-pricing-card', '.service-detail-quote-main', '.service-detail-quote-factors', '#faq .faq-answer', '.service-detail-contact .btn']) {
+                for (const selector of ['.service-detail-capability', '.service-ai-step-list article', '.service-ai-rail', '.service-ai-assessment', '.service-detail-pricing-card', '.service-detail-quote-main', '.service-detail-quote-factors', '#faq .faq-answer', '.service-detail-contact .btn']) {
                     for (const element of await page.locator(selector).all()) await contained(element);
                 }
             });
@@ -2856,7 +2870,7 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
         const overview = await serviceSource(page, request, SERVICES);
         const catalog = overview.schema.find(node => node['@type'] === 'OfferCatalog');
         expect(catalog).toBeDefined();
-        expect(catalog.itemListElement).toHaveLength(6);
+        expect(catalog.itemListElement).toHaveLength(serviceDetails.length);
         for (const service of serviceDetails) {
             await test.step(service.slug, async () => {
                 const data = await serviceSource(page, request, service.path);
@@ -2909,7 +2923,7 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
             for (const hash of ['', '#pricing', '#faq'])
                 expect(source).toContain(`](${PROD}${service.path}${hash})`);
         }
-        expect(source).toContain('107 published question-and-answer entries');
+        expect(source).toContain('115 published question-and-answer entries');
     });
 
     test('Q18 each dedicated page has at most 1000 main-content words', async ({ page, request }) => {
@@ -2921,6 +2935,47 @@ test.describe('Q — Dedicated service pages @acceptance', () => {
             expect(data.words, `${service.path}: ${data.words} words`).toBeGreaterThan(0);
             expect(data.words, `${service.path}: ${data.words} words`).toBeLessThanOrEqual(1000);
         }
+    });
+
+    test('Q19 @smoke AI consulting problem links and independent assessment inquiry', async ({ page }) => {
+        timeoutLong();
+        const service = serviceDetails.find(item => item.businessProblemLayout);
+        for (const width of [1280, 390]) {
+            await page.setViewportSize({ width, height: 844 });
+            for (const id of ['workflows', 'knowledge', 'documents', 'assessment']) {
+                await visit(page, service.path);
+                await navigate(page, service.path + '#' + id, page.locator('.service-ai-signal'));
+                await settledAnchor(page, id);
+            }
+            for (const id of ['applications', 'approach', 'assessment', 'capabilities', 'pricing', 'faq']) {
+                await visit(page, service.path);
+                await navigate(page, service.path + '#' + id, page.locator('.service-ai-rail'));
+                await settledAnchor(page, id);
+            }
+        }
+        await visit(page, service.path);
+        await expect(page.locator('#assessment')).toContainText('written assessment');
+        await expect(page.locator('#assessment')).toContainText('does not obligate you to purchase implementation');
+        await expect(page.locator('#assessment')).toContainText('non-AI alternatives');
+        await navigate(page, CONTACT, page.locator('#assessment'));
+        const calls = await mockFormspree(page);
+        await fillInquiry(page, { service: 'AI Consulting & Adoption', description: 'Request an independent workflow assessment.' });
+        await submit(page).click();
+        await expectSuccess(page);
+        expect(calls).toHaveLength(1);
+        expect(calls[0].postData()).toContain('AI Consulting & Adoption');
+        expect(calls[0].postData()).toContain('Request an independent workflow assessment.');
+    });
+
+    test('Q20 AI consulting is discoverable without changing automated estimates', async ({ page }) => {
+        const service = serviceDetails.find(item => item.businessProblemLayout);
+        await visit(page, ROOT);
+        await expect(page.locator('[data-scope-group="kind"] [data-value]')).toHaveCount(3);
+        await selectScope(page);
+        await expect(page.locator('#scopeTotal')).toHaveText(money(prices.both[2]));
+        await navigate(page, service.path, page.locator('#scope'));
+        await visit(page, serviceDetails[2].path);
+        await navigate(page, service.path, page.locator('.service-detail-related'));
     });
 });
 

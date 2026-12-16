@@ -1,5 +1,5 @@
 /* Dedicated service pages.
-   Shared layout for all six commercial service pages.
+   Shared layout for commercial service pages.
 
    Shared colors, typography, buttons, and layout utilities
    are defined in site.css.
@@ -940,5 +940,362 @@
 
     .service-detail-contact .btn {
         width: 100%;
+    }
+}
+
+/* =========================================================
+   AI consulting and adoption
+   ========================================================= */
+
+.service-ai-hero h1 {
+    margin: 14px 0 20px;
+    font-size: clamp(39px, 5vw, 65px);
+    font-weight: 720;
+    line-height: 1.07;
+    letter-spacing: -0.055em;
+}
+
+.service-ai-main p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 0 0 15px;
+}
+
+.service-ai-use-rows h3 {
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+}
+
+.service-ai-use-rows p,
+.service-ai-step-list p {
+    font-size: 14px;
+    line-height: 1.75;
+    margin: 0;
+}
+
+.service-ai-muted-light {
+    color: var(--text-on-dark-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.service-ai-step-list {
+    border-top: 1px solid var(--line);
+}
+
+.service-ai-step-list article {
+    display: grid;
+    align-items: start;
+    border-bottom: 1px solid var(--line);
+    padding: 24px 0;
+}
+
+.service-ai-step-no {
+    color: var(--accent);
+    font-size: 25px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+}
+
+.service-ai-step-list h3 {
+    font-size: 20px;
+    line-height: 1.3;
+    margin: 0;
+    letter-spacing: -0.025em;
+}
+
+.service-ai-use-rows article {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 25px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.service-ai-use-rows article:first-child {
+    border-top: 1px solid var(--line);
+}
+
+.service-ai-use-rows h3 {
+    margin: 0;
+}
+
+.service-ai-hero {
+    padding: 52px 0 58px;
+    background: var(--dark);
+    color: var(--paper);
+    border-bottom: 1px solid var(--footer-border);
+}
+
+.service-ai-hero .caps {
+    color: var(--lime);
+}
+
+.service-ai-hero h1 {
+    margin-top: 15px;
+}
+
+.service-ai-hero h1 em {
+    font-family: var(--serif);
+    font-weight: 400;
+    color: var(--lime);
+}
+
+.service-ai-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: 55px;
+}
+
+.service-ai-hero p {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--text-on-dark-muted);
+    max-width: 590px;
+}
+
+.service-ai-outline {
+    color: var(--paper);
+    border-color: var(--footer-muted);
+}
+
+.service-ai-outline:hover {
+    background: var(--visual-dark);
+    color: var(--lime);
+}
+
+.service-ai-signal {
+    border: 1px solid var(--footer-border);
+    background: var(--visual-dark);
+    padding: 24px;
+}
+
+.service-ai-signal h2 {
+    font-size: 21px;
+    font-weight: 650;
+    margin: 0 0 14px;
+    letter-spacing: -0.025em;
+}
+
+.service-ai-signal a {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 0;
+    border-top: 1px solid var(--footer-border);
+    font-size: 14px;
+    color: var(--text-on-dark-muted);
+}
+
+.service-ai-signal a:hover {
+    color: var(--lime);
+}
+
+.service-ai-signal a span {
+    color: var(--lime);
+}
+
+.service-ai-body {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    padding-top: 44px;
+    padding-bottom: 50px;
+}
+
+.service-ai-rail {
+    position: sticky;
+    top: 100px;
+    border-right: 1px solid var(--line);
+    padding: 3px 18px 8px 0;
+}
+
+.service-ai-rail strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 13px;
+}
+
+.service-ai-rail nav a {
+    display: block;
+    padding: 9px 6px 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.service-ai-rail nav a:hover {
+    color: var(--accent);
+}
+
+.service-ai-rail-cta {
+    font-size: 12px;
+    line-height: 1.65;
+    background: var(--surface-tinted);
+    padding: 13px;
+    margin-top: 18px;
+}
+
+.service-ai-rail-cta p {
+    margin: 0 0 9px;
+}
+
+.service-ai-main > section {
+    padding: 28px 0 35px;
+    border-bottom: 1px solid var(--line);
+}
+
+.service-ai-main > section:first-child {
+    padding-top: 0;
+}
+
+.service-ai-main h2 {
+    font-size: clamp(28px, 3.1vw, 39px);
+    font-weight: 690;
+    letter-spacing: -0.04em;
+    line-height: 1.13;
+    margin: 10px 0 18px;
+}
+
+.service-ai-decision-rows article {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 15px;
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-tinted);
+}
+
+.service-ai-decision-rows article:nth-child(even) {
+    background: var(--paper);
+}
+
+.service-ai-decision-rows strong {
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.service-ai-decision-rows p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.service-ai-main > section.service-ai-assessment {
+    background: var(--dark);
+    color: var(--paper);
+    padding: 27px;
+    margin: 22px 0 5px;
+    border: 0;
+}
+
+.service-ai-assessment .caps {
+    color: var(--lime);
+}
+
+.service-ai-main .service-ai-assessment p,
+.service-ai-assessment ul {
+    color: var(--text-on-dark-muted);
+}
+
+.service-ai-assessment ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 20px;
+    font-size: 14px;
+    padding-left: 18px;
+    margin: 18px 0;
+}
+
+.service-ai-assessment li::marker {
+    color: var(--lime);
+}
+
+.service-ai-main .service-ai-step-list article {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px 14px;
+}
+
+.service-ai-main .service-ai-step-list p {
+    grid-column: 2;
+}
+
+.service-ai-hero a:focus-visible,
+.service-ai-assessment a:focus-visible {
+    outline-color: var(--lime);
+}
+
+@media (max-width: 900px), (max-height: 540px) {
+    .service-ai-rail {
+        position: static;
+    }
+}
+
+@media (max-width: 900px) {
+    .service-ai-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .service-ai-rail {
+        border: 0;
+        padding: 0;
+    }
+
+    .service-ai-rail nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .service-ai-rail strong {
+        width: 100%;
+    }
+
+    .service-ai-rail nav a {
+        border: 1px solid var(--line);
+        padding: 6px 9px;
+        background: var(--paper);
+    }
+
+    .service-ai-rail-cta {
+        display: none;
+    }
+}
+
+@media (max-width: 720px) {
+    .service-ai-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 25px;
+    }
+
+    .service-ai-hero {
+        padding: 36px 0 40px;
+    }
+
+    .service-ai-body {
+        padding-top: 24px;
+        padding-bottom: 32px;
+    }
+
+    .service-ai-use-rows article,
+    .service-ai-decision-rows article {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .service-ai-assessment ul {
+        grid-template-columns: 1fr;
+    }
+
+    .service-ai-main > section.service-ai-assessment,
+    .service-ai-signal {
+        padding: 20px;
     }
 }

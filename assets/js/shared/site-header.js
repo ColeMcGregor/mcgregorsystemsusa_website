@@ -33,6 +33,10 @@ const navigationItems = [
             {
                 label: "Software maintenance",
                 path: "services/software-maintenance.html"
+            },
+            {
+                label: "AI Consulting &amp; Adoption",
+                path: "services/ai-consulting.html"
             }
         ]
     },
